@@ -15,6 +15,7 @@
   const en = (k, v) => { if (I18N[k]) I18N[k] = I18N[k].map(() => v); };   // one wording in every language
   en("hero.badge", "PREMIUM GAMING CHEATS");
   en("rev.sub", "Real reviews from our Discord");
+  en("pg.rev.sub", "Reviews from customers in our Discord.");
   en("hero.sub", "HANZO delivers secure, high-performance game cheats with fair pricing and support that responds when you need it.");
   en("foot.blurb", "Premium game cheats backed by responsive support and a community that expects precision.");
   en("why.kicker", "HANZO CHEATS");

@@ -525,9 +525,9 @@
     const data = await api("reviews");
     const avg = data.average || 0;
     const formHtml = !USER
-      ? loginPrompt("prompt.review", "reviews")
+      ? `<div class="panel center muted">Bought something? Run <b>/vouch</b> in our Discord to add your review.</div>`
       : !data.can_review
-        ? `<div class="panel center muted">${esc(t("rev.buyers"))}</div>`
+        ? `<div class="panel center muted">Bought something? Run <b>/vouch</b> in our Discord to add your review.</div>`
         : `<form class="panel review-form" id="reviewForm">
             <h3>${esc(t("rev.write"))}</h3>
             <div class="star-pick" id="starPick">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-star="${n}" aria-label="${n}/5">★</button>`).join("")}</div>
