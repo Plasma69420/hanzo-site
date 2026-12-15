@@ -1,0 +1,98 @@
+[
+  {
+    "id": "fortnite",
+    "title": "Fortnite",
+    "category": "Games",
+    "image": "assets/img/fortnite.webp",
+    "banner": "assets/img/banner-fortnite.webp",
+    "status": "undetected",
+    "updated": "2026-12-04",
+    "trending": true,
+    "desc": "Clean, lightweight tool for Fortnite with a simple loader and key delivery through a Discord ticket.",
+    "plans": [
+      {
+        "label": "1 Day",
+        "price": 7.99
+      },
+      {
+        "label": "1 Week",
+        "price": 24.99
+      },
+      {
+        "label": "1 Month",
+        "price": 54.99
+      },
+      {
+        "label": "Lifetime",
+        "price": 199.99
+      }
+    ]
+  },
+  {
+    "id": "valorant",
+    "title": "Valorant",
+    "category": "Games",
+    "image": "assets/img/valorant.webp",
+    "banner": "",
+    "status": "undetected",
+    "updated": "2026-12-02",
+    "trending": true,
+    "desc": "Valorant product with regular updates following every patch.",
+    "plans": [
+      {
+        "label": "1 Day",
+        "price": 9.99
+      },
+      {
+        "label": "1 Week",
+        "price": 29.99
+      },
+      {
+        "label": "1 Month",
+        "price": 64.99
+      }
+    ]
+  },
+  {
+    "id": "hwid-spoofer",
+    "title": "HWID Spoofer",
+    "category": "Spoofers",
+    "image": "assets/img/hwid-spoofer.webp",
+    "banner": "assets/img/banner-perm-spoofer.webp",
+    "status": "undetected",
+    "updated": "2026-12-04",
+    "trending": true,
+    "desc": "Permanent kernel-level HWID spoofer. Disk, SMBIOS, MAC, GPU and monitor serials.",
+    "plans": [
+      {
+        "label": "One-time",
+        "price": 24.99
+      },
+      {
+        "label": "Lifetime",
+        "price": 69.99
+      }
+    ]
+  },
+  {
+    "id": "rob-run",
+    "title": "Rob Run",
+    "category": "Games",
+    "image": "assets/img/rob-run.webp",
+    "banner": "",
+    "status": "updating",
+    "updated": "2026-11-28",
+    "trending": true,
+    "desc": "Rob Run product. Currently updating for the latest game version.",
+    "plans": [
+      {
+        "label": "1 Week",
+        "price": 14.99
+      },
+      {
+        "label": "1 Month",
+        "price": 34.99
+      }
+    ]
+  }
+]

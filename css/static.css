@@ -1,0 +1,2 @@
+/* no server on GitHub Pages: hide accounts, purchases, site reviews and the PayPal popup */
+#accountSlot, #paypalPop, [data-route="purchases"], [data-route="reviews"], a[href="#/reviews"], a[href="#/purchases"], #langLabel, .dropdown:has(#langMenu) { display: none !important; }
