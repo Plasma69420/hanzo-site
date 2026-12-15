@@ -305,10 +305,8 @@
   $("#cartClose").addEventListener("click", closeCart);
   $("#overlay").addEventListener("click", closeCart);
   $("#checkoutBtn").addEventListener("click", () => {
-    const order = "Order: " + cart.map((l) => { const p = productById(l.id), pl = p.plans[l.plan]; return p.title + " " + pl.label + " x" + l.qty; }).join(", ") + " (total " + usd(cartTotal()) + ")";
-    navigator.clipboard?.writeText(order).catch(() => {});
-    window.open(CONFIG.discord_url, "_blank", "noopener");
-    toast("Order copied. Paste it into a Discord ticket to pay.");
+    const lines = cart.map((l) => { const p = productById(l.id), pl = p.plans[l.plan]; return { title: p.title, plan: pl.label, qty: l.qty, variant: pl.variant, url: p.sellapp, total: usd(pl.price * l.qty) }; });
+    closeCart(); window.hanzoCheckout(lines, usd(cartTotal()));
   });
   $$("[data-add]").forEach((b) => b.addEventListener("click", () => openProduct(b.dataset.add)));
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) pendingOpen = a.dataset.open; });

@@ -1,2 +1,8 @@
 /* no server on GitHub Pages: hide accounts, purchases, site reviews and the PayPal popup */
 #accountSlot, #paypalPop, [data-route="purchases"], [data-route="reviews"], a[href="#/reviews"], a[href="#/purchases"], #langLabel, .dropdown:has(#langMenu) { display: none !important; }
+#hzPay { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; padding: 16px; background: rgba(5, 2, 10, .75); }
+#hzPay .hz-card { position: relative; width: min(520px, 100%); max-height: 90vh; overflow: auto; padding: 24px; border-radius: 16px; background: #120a1c; border: 1px solid rgba(176, 60, 255, .35); color: #f2eef8; }
+#hzPay h3 { margin: 0 0 14px; } #hzPay ul { list-style: none; margin: 0; padding: 0; }
+#hzPay li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); } #hzPay li span { flex: 1; }
+#hzPay .hz-total { display: flex; justify-content: space-between; font-size: 18px; } #hzPay input[type=email] { width: 100%; box-sizing: border-box; padding: 12px; margin: 6px 0 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .15); background: #0b0612; color: inherit; }
+#hzPay .hz-m { display: flex; gap: 18px; margin-bottom: 14px; } #hzPay .hz-note { opacity: .8; font-size: 13.5px; } #hzPay .hz-x { position: absolute; top: 10px; right: 14px; border: 0; background: none; color: inherit; font-size: 24px; cursor: pointer; }

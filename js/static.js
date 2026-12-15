@@ -19,17 +19,48 @@
   en("foot.blurb", "Premium game cheats backed by responsive support and a community that expects precision.");
   en("why.kicker", "HANZO CHEATS");
   en("why.title.html", "Why Players<br />Choose HANZO");
-  en("why.chip3", "DISCORD DELIVERY");
+  en("why.chip3", "FAST DELIVERY");
   en("why.f8d", "Real people in our Discord, from your first question to setup.");
-  en("faq.a2", "Add what you want to the cart and press Checkout. Your order is copied; paste it into a ticket in our Discord and we take payment there.");
-  en("faq.a3", "Your key is sent to you in your Discord ticket once payment is confirmed.");
+  en("faq.a2", "Cash App or Crypto (Solana), on a secure SellApp checkout.");
+  en("faq.a3", "By email, or through a ticket in our Discord. Each product says which.");
   LEGAL.terms = LEGAL.terms.filter(([t]) => t !== "Your account")
     .map(([t, b]) => t === "Who can buy" ? [t, "You must be at least 18, or the age of majority where you live, to buy from HANZO. By placing an order you confirm that you are."]
-      : t === "Payments" ? [t, "Prices are set in US dollars; other currencies are shown for convenience only. Payment is arranged in a Discord ticket, and an order is complete once payment is confirmed."] : [t, b]);
+      : t === "Payments" ? [t, "Prices are set in US dollars; other currencies are shown for convenience only. Payment is taken by Cash App or Solana through SellApp, and an order is complete once payment is confirmed."] : [t, b]);
   LEGAL.privacy = [
-    ["What we store", "This website has no accounts and collects no personal data. Orders are handled in our Discord."],
+    ["What we store", "This website has no accounts. When you buy, your email and order are handled by our payment provider, SellApp, so we can deliver your key."],
     ["Cookies and your browser", "Your cart and currency choice are saved in your own browser and never sent to us. We don't use advertising or tracking cookies."],
     ["Third-party services", "Our pages load fonts from Google Fonts and icons from cdnjs (Cloudflare), so those services see your IP address when you visit."],
     ["Your rights", "To ask about data connected to your Discord ticket, or to have it deleted, open a ticket in our Discord."],
   ];
 })();
+
+/* Checkout, the same way the Strive store takes payment: our bot creates a SellApp order (Cash App or Solana).
+   If the bot doesn't answer this domain, send the buyer to the product's SellApp page instead. */
+window.hanzoCheckout = async (lines, total) => {
+  const BOT = "https://plasma-bot-production.up.railway.app";
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  document.getElementById("hzPay")?.remove();
+  let direct = false;
+  try { direct = (await fetch(BOT + "/api/site", { signal: AbortSignal.timeout(5000) })).ok; } catch {}
+  const box = document.createElement("div"); box.id = "hzPay";
+  const rows = lines.map((l) => `<li><span>${esc(l.title)} &middot; ${esc(l.plan)} &times; ${l.qty}</span><b>${esc(l.total)}</b>${direct ? "" : `<a class="btn btn-primary" href="${esc(l.url)}" target="_blank" rel="noopener">Pay on SellApp</a>`}</li>`).join("");
+  box.innerHTML = `<div class="hz-card"><button type="button" class="hz-x" aria-label="Close">&times;</button><h3>Checkout</h3><ul>${rows}</ul><p class="hz-total"><span>Total</span><b>${esc(total)}</b></p>` +
+    (direct ? `<input type="email" id="hzMail" placeholder="Your email (key and receipt go here)" autocomplete="email">
+      <div class="hz-m"><label><input type="radio" name="hzm" value="CASHAPP" checked> Cash App</label><label><input type="radio" name="hzm" value="SOL"> Crypto (Solana)</label></div>
+      <button type="button" class="btn btn-primary btn-block" id="hzGo">Pay securely</button><p id="hzMsg"></p>`
+      : `<p class="hz-note">Pick <b>Cash App</b> or <b>crypto</b> on the next page and choose the same plan. Each product is paid for separately.</p>`) + `</div>`;
+  document.body.appendChild(box);
+  box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".hz-x")) box.remove(); });
+  box.querySelector("#hzGo")?.addEventListener("click", async (e) => {
+    const email = box.querySelector("#hzMail").value.trim(), msg = box.querySelector("#hzMsg");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "Enter a valid email address."; return; }
+    e.target.disabled = true; msg.textContent = "Creating your order...";
+    try {
+      const res = await fetch(BOT + "/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, method: box.querySelector("input[name=hzm]:checked").value, items: lines.map((l) => ({ variant: l.variant, qty: l.qty })) }) });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error || "Checkout failed.");
+      location.href = data.url;
+    } catch (err) { msg.textContent = err.message + " If this keeps happening, open a ticket in our Discord."; e.target.disabled = false; }
+  });
+};
