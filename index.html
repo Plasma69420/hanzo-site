@@ -77,6 +77,11 @@
           <a href="#/products" class="btn btn-primary"><i class="fa-solid fa-bag-shopping"></i> <span data-i18n="btn.browse">Browse Store</span></a>
           <a href="#/reviews" class="btn btn-ghost"><i class="fa-solid fa-star"></i> <span data-i18n="btn.reviews">View Reviews</span></a>
         </div>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-icon"><i class="fa-solid fa-comments"></i></div><div><strong>55</strong><span>REVIEWS</span></div></div>
+          <div class="stat"><div class="stat-icon"><i class="fa-solid fa-star"></i></div><div><strong>4.9/5</strong><span data-i18n="hero.rating">RATING</span></div></div>
+        </div>
+
         </div>
     </section>
 
@@ -148,7 +153,16 @@
       </div>
     </section>
 
-    <div id="reviewsTrack" hidden></div>
+    <!-- ============ REVIEWS ============ -->
+    <section class="reviews">
+      <div class="container">
+        <h2 class="section-title big"><i class="fa-solid fa-comments grad-icon"></i> <span data-i18n-html="rev.title.html">Customer <span class="grad">Reviews</span></span></h2>
+        <p class="section-sub"><span data-i18n="rev.sub">Feedback from verified HANZO customers</span> · <a href="#/reviews" class="link" data-i18n="rev.seeall">See all reviews</a></p>
+      </div>
+      <div class="marquee marquee-reviews">
+        <div class="marquee-track slow" id="reviewsTrack"></div>
+      </div>
+    </section>
 
     <!-- ============ FAQ ============ -->
     <section class="faq">

@@ -1,5 +1,8 @@
-/* no server on GitHub Pages: hide accounts, purchases, site reviews and the PayPal popup */
-#accountSlot, #paypalPop, [data-route="purchases"], [data-route="reviews"], a[href="#/reviews"], a[href="#/purchases"], #langLabel, .dropdown:has(#langMenu) { display: none !important; }
+/* no PayPal popup (payments are Cash App / Solana); header shows the H mark alone, like the original */
+#paypalPop { display: none !important; }
+.topbar .logo { position: relative; } .topbar .logo .wordmark { display: none; }
+.hz-hat { position: absolute; width: 21px; left: -7px; top: -7px; transform: rotate(-18deg); pointer-events: none; }
+#hzSnow { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 #hzPay { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; padding: 16px; background: rgba(5, 2, 10, .75); }
 #hzPay .hz-card { position: relative; width: min(520px, 100%); max-height: 90vh; overflow: auto; padding: 24px; border-radius: 16px; background: #120a1c; border: 1px solid rgba(176, 60, 255, .35); color: #f2eef8; }
 #hzPay h3 { margin: 0 0 14px; } #hzPay ul { list-style: none; margin: 0; padding: 0; }

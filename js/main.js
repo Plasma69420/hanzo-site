@@ -492,6 +492,9 @@
     </div>`;
   }
   async function pagePurchases(view, params) {
+    view.innerHTML = `<div class="page container narrow-wide">${pageHead("fa-bag-shopping", "Your <span class='grad'>Purchases</span>")}<div class="panel" style="text-align:center;padding:34px"><p style="margin-bottom:18px">Your keys arrive by email, or in your ticket on our Discord. Lost one? Open a ticket with your invoice ID.</p><a href="#" data-discord class="btn btn-primary" id="hzStubGo"><i class="fa-brands fa-discord"></i> Open our Discord</a></div></div>`;
+    const go = view.querySelector("#hzStubGo"); go.href = CONFIG.discord_url; go.target = "_blank"; go.rel = "noopener";
+    return;
     if (!USER) { view.innerHTML = `<div class="page container narrow-wide">${pageHead("fa-bag-shopping", t("pg.purch.html"))}${loginPrompt("prompt.purchases", "purchases")}</div>`; return; }
     const { orders } = await api("orders");
     const newId = +params.get("new");
@@ -570,6 +573,9 @@
 
   /* ----- LOGIN / REGISTER ----- */
   function pageAuth(view, params, mode) {
+    view.innerHTML = `<div class="page container narrow-wide">${pageHead("fa-user", "No <span class='grad'>account</span> needed")}<div class="panel" style="text-align:center;padding:34px"><p style="margin-bottom:18px">You do not need to log in to buy. Add what you want to the cart and check out. For help with an order, open a ticket.</p><a href="#" data-discord class="btn btn-primary" id="hzStubGo"><i class="fa-brands fa-discord"></i> Open our Discord</a></div></div>`;
+    const go = view.querySelector("#hzStubGo"); go.href = CONFIG.discord_url; go.target = "_blank"; go.rel = "noopener";
+    return;
     const next = params.get("next") || "";
     if (USER) { location.hash = "#/" + next; return; }
     const isLogin = mode === "login";
