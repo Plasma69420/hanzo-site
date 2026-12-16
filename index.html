@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HANZO Cheats — Premium Game Cheats</title>
   <meta name="description" content="HANZO Cheats: Fortnite, Valorant, Rob Run and HWID spoofer, with Discord support." />
@@ -18,6 +19,7 @@
   <link rel="stylesheet" href="css/static.css" />
 </head>
 <body>
+  <div class="hz-announce" role="note"><i class="fa-solid fa-triangle-exclamation"></i> STRIVE HAS REBRANDED TO HANZO. ANYONE USING THAT NAME IS A SCAMMER!</div>
   <div class="bg-grid"></div>
 
   <!-- Text marked data-i18n / data-i18n-html / data-i18n-ph is filled from js/i18n.js -->
@@ -26,7 +28,7 @@
   <header class="header">
     <div class="topbar">
       <div class="container topbar-inner">
-        <a href="#/" class="logo" aria-label="HANZO Cheats home"><img src="assets/img/logo.svg" alt="" /><span class="wordmark"><b>Hanzo</b><i>Cheats</i></span></a>
+        <a href="/" class="logo" aria-label="HANZO Cheats home"><img src="assets/img/logo.svg" alt="" /><span class="wordmark"><b>Hanzo</b><i>Cheats</i></span></a>
 
         <div class="top-actions">
           <div class="dropdown">
@@ -38,7 +40,7 @@
             <div class="dropdown-menu" id="langMenu"></div>
           </div>
           <a href="#" class="pill-btn" data-discord><i class="fa-brands fa-discord"></i> Discord</a>
-          <div class="dropdown" id="accountSlot"><a href="#/login" class="pill-btn"><i class="fa-solid fa-user"></i> <span data-i18n="nav.login">LOGIN</span></a></div>
+          <div class="dropdown" id="accountSlot"><a href="/login" class="pill-btn"><i class="fa-solid fa-user"></i> <span data-i18n="nav.login">LOGIN</span></a></div>
           <button class="pill-btn pill-primary" id="cartBtn"><i class="fa-solid fa-cart-shopping"></i> <span data-i18n="nav.cart">CART</span> <span class="cart-count" id="cartCount" hidden>0</span></button>
         </div>
       </div>
@@ -47,11 +49,11 @@
     <nav class="navbar">
       <div class="container nav-inner">
         <ul class="nav-links">
-          <li><a href="#/" data-route=""><i class="fa-solid fa-store"></i> <span data-i18n="nav.store">STORE</span></a></li>
-          <li><a href="#/products" data-route="products"><i class="fa-solid fa-cubes"></i> <span data-i18n="nav.products">PRODUCTS</span></a></li>
-          <li><a href="#/purchases" data-route="purchases"><i class="fa-solid fa-bag-shopping"></i> <span data-i18n="nav.purchases">PURCHASES</span></a></li>
-          <li><a href="#/status" data-route="status"><i class="fa-solid fa-chart-line"></i> <span data-i18n="nav.status">STATUS</span></a></li>
-          <li><a href="#/reviews" data-route="reviews"><i class="fa-solid fa-star"></i> <span data-i18n="nav.reviews">REVIEWS</span></a></li>
+          <li><a href="/" data-route=""><i class="fa-solid fa-store"></i> <span data-i18n="nav.store">STORE</span></a></li>
+          <li><a href="/products" data-route="products"><i class="fa-solid fa-cubes"></i> <span data-i18n="nav.products">PRODUCTS</span></a></li>
+          <li><a href="/purchases" data-route="purchases"><i class="fa-solid fa-bag-shopping"></i> <span data-i18n="nav.purchases">PURCHASES</span></a></li>
+          <li><a href="/status" data-route="status"><i class="fa-solid fa-chart-line"></i> <span data-i18n="nav.status">STATUS</span></a></li>
+          <li><a href="/reviews" data-route="reviews"><i class="fa-solid fa-star"></i> <span data-i18n="nav.reviews">REVIEWS</span></a></li>
         </ul>
         <div class="search">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -77,8 +79,8 @@
         <h1 class="hero-title" data-i18n-html="hero.title.html">Dominate Every<br />Game with <span class="grad">Private<br />Tools</span></h1>
         <p class="hero-sub" data-i18n="hero.sub">HANZO delivers secure, high-performance gaming software with fair pricing, instant delivery, and support that responds when you need it.</p>
         <div class="hero-cta">
-          <a href="#/products" class="btn btn-primary"><i class="fa-solid fa-bag-shopping"></i> <span data-i18n="btn.browse">Browse Store</span></a>
-          <a href="#/reviews" class="btn btn-ghost"><i class="fa-solid fa-star"></i> <span data-i18n="btn.reviews">View Reviews</span></a>
+          <a href="/products" class="btn btn-primary"><i class="fa-solid fa-bag-shopping"></i> <span data-i18n="btn.browse">Browse Store</span></a>
+          <a href="/reviews" class="btn btn-ghost"><i class="fa-solid fa-star"></i> <span data-i18n="btn.reviews">View Reviews</span></a>
         </div>
         <div class="hero-stats">
           <div class="stat"><div class="stat-icon"><i class="fa-solid fa-comments"></i></div><div><strong>55</strong><span>REVIEWS</span></div></div>
@@ -103,7 +105,7 @@
         <h2 class="section-title big center" data-i18n-html="trend.title.html"><span class="grad">Trending</span> Products</h2>
         <p class="section-sub center" data-i18n="trend.sub">Explore our most popular picks, built for clean performance and trusted by the community.</p>
         <div class="product-grid" id="productGrid"></div>
-        <div class="center"><a href="#/products" class="btn btn-outline"><span data-i18n="trend.all">View All Products</span> <i class="fa-solid fa-arrow-right"></i></a></div>
+        <div class="center"><a href="/products" class="btn btn-outline"><span data-i18n="trend.all">View All Products</span> <i class="fa-solid fa-arrow-right"></i></a></div>
       </div>
     </section>
 
@@ -164,7 +166,7 @@
         <h3 class="hz-current">Current reviews <span class="grad" id="hzCount"></span></h3>
         <p class="section-sub center">Real feedback from verified buyers. No filters, no fake reviews.</p>
         <div class="hz-grid" id="reviewsTrack"></div>
-        <a href="#/reviews" class="btn btn-outline">See all reviews <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="/reviews" class="btn btn-outline">See all reviews <i class="fa-solid fa-arrow-right"></i></a>
       </div>
     </section>
 
@@ -182,8 +184,8 @@
         <div class="cta-card">
           <h2><i class="fa-solid fa-trophy"></i> <span data-i18n-html="cta.title.html">Win Every Match with <span class="grad">HANZO</span></span></h2>
           <div class="hero-cta center-flex">
-            <a href="#/products" class="btn btn-primary"><i class="fa-solid fa-bag-shopping"></i> <span data-i18n="btn.browse">Browse Store</span></a>
-            <a href="#/reviews" class="btn btn-ghost"><i class="fa-solid fa-star"></i> <span data-i18n="btn.reviews">View Reviews</span></a>
+            <a href="/products" class="btn btn-primary"><i class="fa-solid fa-bag-shopping"></i> <span data-i18n="btn.browse">Browse Store</span></a>
+            <a href="/reviews" class="btn btn-ghost"><i class="fa-solid fa-star"></i> <span data-i18n="btn.reviews">View Reviews</span></a>
           </div>
           </div>
       </div>
@@ -198,7 +200,7 @@
   <footer class="footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <a href="#/" class="logo footer-logo-link"><img src="assets/img/logo.svg" alt="" class="footer-logo" /><span class="wordmark big"><b>Hanzo</b><i>Cheats</i></span></a>
+        <a href="/" class="logo footer-logo-link"><img src="assets/img/logo.svg" alt="" class="footer-logo" /><span class="wordmark big"><b>Hanzo</b><i>Cheats</i></span></a>
         <p data-i18n="foot.blurb">Premium gaming software backed by instant delivery, responsive support, and a community that expects precision.</p>
         <div class="socials">
           <a href="#" data-discord aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
@@ -208,26 +210,26 @@
       <div>
         <h5><i class="fa-solid fa-gamepad"></i> <span data-i18n="foot.products">SUPPORTED PRODUCTS</span></h5>
         <ul>
-          <li><a href="#/products" data-open="fortnite"><i class="fa-solid fa-crosshairs"></i> Fortnite</a></li>
-          <li><a href="#/products" data-open="hwid-spoofer"><i class="fa-solid fa-microchip"></i> <span data-i18n="foot.hwid">HWID Spoofers</span></a></li>
-          <li><a href="#/products" data-open="valorant"><i class="fa-regular fa-circle-dot"></i> Valorant</a></li>
+          <li><a href="/products" data-open="fortnite"><i class="fa-solid fa-crosshairs"></i> Fortnite</a></li>
+          <li><a href="/products" data-open="hwid-spoofer"><i class="fa-solid fa-microchip"></i> <span data-i18n="foot.hwid">HWID Spoofers</span></a></li>
+          <li><a href="/products" data-open="valorant"><i class="fa-regular fa-circle-dot"></i> Valorant</a></li>
         </ul>
       </div>
       <div>
         <h5><i class="fa-solid fa-link"></i> <span data-i18n="foot.links">QUICK LINKS</span></h5>
         <ul>
-          <li><a href="#/"><i class="fa-solid fa-store"></i> <span data-i18n="link.store">Store</span></a></li>
-          <li><a href="#/status"><i class="fa-solid fa-chart-line"></i> <span data-i18n="link.status">Status</span></a></li>
+          <li><a href="/"><i class="fa-solid fa-store"></i> <span data-i18n="link.store">Store</span></a></li>
+          <li><a href="/status"><i class="fa-solid fa-chart-line"></i> <span data-i18n="link.status">Status</span></a></li>
           <li><a href="#" data-discord><i class="fa-solid fa-headset"></i> <span data-i18n="link.support">Support</span></a></li>
-          <li><a href="#/reviews"><i class="fa-solid fa-star"></i> <span data-i18n="link.reviews">Reviews</span></a></li>
+          <li><a href="/reviews"><i class="fa-solid fa-star"></i> <span data-i18n="link.reviews">Reviews</span></a></li>
         </ul>
       </div>
       <div>
         <h5><i class="fa-solid fa-shield-halved"></i> <span data-i18n="foot.legal">LEGAL</span></h5>
         <ul>
-          <li><a href="#/terms"><i class="fa-solid fa-file-lines"></i> <span data-i18n="link.terms">Terms of Service</span></a></li>
-          <li><a href="#/privacy"><i class="fa-solid fa-user-lock"></i> <span data-i18n="link.privacy">Privacy Policy</span></a></li>
-          <li><a href="#/refund"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="link.refund">Refund Policy</span></a></li>
+          <li><a href="/terms"><i class="fa-solid fa-file-lines"></i> <span data-i18n="link.terms">Terms of Service</span></a></li>
+          <li><a href="/privacy"><i class="fa-solid fa-user-lock"></i> <span data-i18n="link.privacy">Privacy Policy</span></a></li>
+          <li><a href="/refund"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="link.refund">Refund Policy</span></a></li>
         </ul>
       </div>
     </div>

@@ -1,6 +1,6 @@
 /* HANZO — page behaviour
-   Pages are hash routes: #/ (home), #/products, #/status, #/purchases, #/reviews,
-   #/login, #/register, #/checkout, #/account, #/admin, #/terms, #/privacy, #/refund
+   Pages are hash routes: / (home), /products, /status, /purchases, /reviews,
+   /login, /register, /checkout, /account, /admin, /terms, /privacy, /refund
    All visible text comes from js/i18n.js via t(). The admin panel is English only. */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -18,7 +18,7 @@
   let currency = store.get("currency", "USD");
   let lang = store.get("lang", "en");
   let cart = store.get("cart", []); // [{id, plan, qty}]
-  let pendingOpen = null;           // product to open after navigating to #/products
+  let pendingOpen = null;           // product to open after navigating to /products
   if (!CURRENCIES[currency]) currency = "USD";
   if (!I18N_LANGS.includes(lang)) lang = "en";
 
@@ -171,19 +171,19 @@
     slot.innerHTML = USER
       ? `<button class="pill-btn" data-toggle><i class="fa-solid ${USER.is_admin ? "fa-user-shield" : "fa-user"}"></i> ${esc(USER.username)} <i class="fa-solid fa-chevron-down caret"></i></button>
          <div class="dropdown-menu right">
-           <a href="#/purchases"><i class="fa-solid fa-bag-shopping"></i> ${esc(t("acct.purchases"))}</a>
-           <a href="#/reviews"><i class="fa-solid fa-star"></i> ${esc(t("acct.review"))}</a>
-           <a href="#/account"><i class="fa-solid fa-gear"></i> ${esc(t("acct.settings"))}</a>
-           ${USER.is_admin ? `<a href="#/admin"><i class="fa-solid fa-user-shield"></i> ${esc(t("acct.admin"))}</a>` : ""}
+           <a href="/purchases"><i class="fa-solid fa-bag-shopping"></i> ${esc(t("acct.purchases"))}</a>
+           <a href="/reviews"><i class="fa-solid fa-star"></i> ${esc(t("acct.review"))}</a>
+           <a href="/account"><i class="fa-solid fa-gear"></i> ${esc(t("acct.settings"))}</a>
+           ${USER.is_admin ? `<a href="/admin"><i class="fa-solid fa-user-shield"></i> ${esc(t("acct.admin"))}</a>` : ""}
            <button data-logout><i class="fa-solid fa-right-from-bracket"></i> ${esc(t("acct.logout"))}</button>
          </div>`
-      : `<a href="#/login" class="pill-btn"><i class="fa-solid fa-user"></i> ${esc(t("nav.login"))}</a>`;
+      : `<a href="/login" class="pill-btn"><i class="fa-solid fa-user"></i> ${esc(t("nav.login"))}</a>`;
   }
   document.addEventListener("click", async (e) => {
     if (!e.target.closest("[data-logout]")) return;
     try { await api("logout", {}); } catch {}
     USER = null; renderAccount(); toast(t("toast.loggedout"));
-    if (["purchases", "checkout", "account", "admin"].includes(parseHash().name)) location.hash = "#/";
+    if (["purchases", "checkout", "account", "admin"].includes(parseHash().name)) go("/");
     else router();
   });
 
@@ -222,7 +222,7 @@
       const items = PRODUCTS.filter((p) => p.game === g); if (!items.length) return;
       const card = productCard({ ...items[0], title: GAME_NAMES[g], plans: items.flatMap((p) => p.plans) });
       const fresh = card.cloneNode(true);   // drop the "open one product" click
-      fresh.addEventListener("click", () => { location.hash = "#/products?game=" + g; });
+      fresh.addEventListener("click", () => { go("/products?game=" + g); });
       grid.appendChild(fresh);
     });
   }
@@ -280,7 +280,7 @@
     $("#cartCount").hidden = count === 0;
     const box = $("#cartItems");
     if (!cart.length) {
-      box.innerHTML = `<div class="empty"><i class="fa-solid fa-cart-shopping"></i><p>${esc(t("cart.empty"))}</p><a href="#/products" class="btn btn-outline">${esc(t("btn.browse"))}</a></div>`;
+      box.innerHTML = `<div class="empty"><i class="fa-solid fa-cart-shopping"></i><p>${esc(t("cart.empty"))}</p><a href="/products" class="btn btn-outline">${esc(t("btn.browse"))}</a></div>`;
     } else {
       box.innerHTML = cart.map((l, i) => {
         const p = productById(l.id), pl = p.plans[l.plan];
@@ -315,7 +315,7 @@
     closeCart(); window.hanzoCheckout(lines, usd(cartTotal()));
   });
   $$("[data-add]").forEach((b) => b.addEventListener("click", () => openProduct(b.dataset.add)));
-  document.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); location.hash = "#/products?game=" + a.dataset.open; } });
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); go("/products?game=" + a.dataset.open); } });
 
   /* ---------- search ---------- */
   const sInput = $("#searchInput"), sRes = $("#searchResults");
@@ -329,7 +329,7 @@
     sRes.classList.add("open");
   });
   sInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { location.hash = "#/products?q=" + encodeURIComponent(sInput.value.trim()); sRes.classList.remove("open"); sInput.blur(); }
+    if (e.key === "Enter") { go("/products?q=" + encodeURIComponent(sInput.value.trim())); sRes.classList.remove("open"); sInput.blur(); }
   });
   sRes.addEventListener("click", (e) => {
     const b = e.target.closest("[data-id]"); if (!b) return;
@@ -342,7 +342,7 @@
     return `<article class="review hz-rev">
         <div class="hz-rev-top"><div class="stars">${stars(r.stars)}</div><span>${fmtDate(r.created)}</span></div>
         <p>${esc(r.text)}</p>
-        <div class="hz-rev-foot"><span>${esc(r.username)}</span><em><i class="fa-solid fa-circle-check"></i> Verified</em></div>
+        <div class="hz-rev-foot"><span class="hz-who"><i class="hz-pfp">${esc((r.username || "?")[0].toUpperCase())}${r.avatar ? `<img src="${esc(r.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</i><b>${esc(r.username)}</b></span><em><i class="fa-solid fa-circle-check"></i> Verified</em></div>
       </article>`;
   }
   let homeReviewsSeq = 0;
@@ -353,7 +353,7 @@
       if (seq !== homeReviewsSeq) return;
       if (!reviews.length) {
         track.parentElement.classList.add("static");
-        track.innerHTML = `<div class="review review-empty"><i class="fa-regular fa-comment-dots"></i><p>${esc(t("rev.empty"))} <a href="#/reviews" class="link">${esc(t("rev.first"))}</a></p></div>`;
+        track.innerHTML = `<div class="review review-empty"><i class="fa-regular fa-comment-dots"></i><p>${esc(t("rev.empty"))} <a href="/reviews" class="link">${esc(t("rev.first"))}</a></p></div>`;
         return;
       }
       const count = document.getElementById("hzCount"); if (count) count.textContent = reviews.length;
@@ -391,8 +391,8 @@
       <h3>${esc(t(promptKey))}</h3>
       <p>${esc(t("prompt.need"))}</p>
       <div class="hero-cta center-flex">
-        <a href="#/login?next=${encodeURIComponent(next)}" class="btn btn-primary"><i class="fa-solid fa-right-to-bracket"></i> ${esc(t("btn.login"))}</a>
-        <a href="#/register?next=${encodeURIComponent(next)}" class="btn btn-ghost"><i class="fa-solid fa-user-plus"></i> ${esc(t("btn.create"))}</a>
+        <a href="/login?next=${encodeURIComponent(next)}" class="btn btn-primary"><i class="fa-solid fa-right-to-bracket"></i> ${esc(t("btn.login"))}</a>
+        <a href="/register?next=${encodeURIComponent(next)}" class="btn btn-ghost"><i class="fa-solid fa-user-plus"></i> ${esc(t("btn.create"))}</a>
       </div>
     </div>`;
 
@@ -402,7 +402,7 @@
     let cat = "All", sort = "popular", q = params.get("q") || "";
     const game = GAME_NAMES[params.get("game")] ? params.get("game") : "";
     view.innerHTML = `<div class="page container">
-      ${game ? pageHead("fa-cubes", esc(GAME_NAMES[game]) + " <span class='grad'>Products</span>", 'Pick the one you want. <a class="link" href="#/products">See all products</a>') : pageHead("fa-cubes", t("pg.products.html"), esc(t("pg.products.sub")))}
+      ${game ? pageHead("fa-cubes", esc(GAME_NAMES[game]) + " <span class='grad'>Products</span>", 'Pick the one you want. <a class="link" href="/products">See all products</a>') : pageHead("fa-cubes", t("pg.products.html"), esc(t("pg.products.sub")))}
       <div class="toolbar">
         <div class="chips-row" id="catChips" ${game ? "hidden" : ""}>${cats.map((c) => `<button class="filter-chip ${c === cat ? "active" : ""}" data-cat="${esc(c)}">${esc(tr("cat.", c))}</button>`).join("")}</div>
         <div class="toolbar-right">
@@ -502,7 +502,7 @@
     const newId = +params.get("new");
     view.innerHTML = `<div class="page container narrow-wide">
       ${pageHead("fa-bag-shopping", t("pg.purch.html"), esc(t("pg.purch.sub", { u: USER.username })))}
-      ${!orders.length ? `<div class="panel center auth-prompt"><i class="fa-solid fa-box-open"></i><h3>${esc(t("purch.none"))}</h3><p>${esc(t("purch.none2"))}</p><a href="#/products" class="btn btn-primary"><i class="fa-solid fa-bag-shopping"></i> ${esc(t("btn.browse"))}</a></div>` : ""}
+      ${!orders.length ? `<div class="panel center auth-prompt"><i class="fa-solid fa-box-open"></i><h3>${esc(t("purch.none"))}</h3><p>${esc(t("purch.none2"))}</p><a href="/products" class="btn btn-primary"><i class="fa-solid fa-bag-shopping"></i> ${esc(t("btn.browse"))}</a></div>` : ""}
       ${orders.map((o) => `
         <div class="panel order ${o.id === newId ? "highlight" : ""} ${o.status === "cancelled" ? "is-cancelled" : ""}">
           <div class="order-head">
@@ -579,15 +579,15 @@
     const go = view.querySelector("#hzStubGo"); go.href = CONFIG.discord_url; go.target = "_blank"; go.rel = "noopener";
     return;
     const next = params.get("next") || "";
-    if (USER) { location.hash = "#/" + next; return; }
+    if (USER) { go("/" + next); return; }
     const isLogin = mode === "login";
     const q = next ? "?next=" + encodeURIComponent(next) : "";
     view.innerHTML = `<div class="page container auth-wrap">
       <div class="panel auth-card">
         <img src="assets/img/logo.svg" alt="" class="auth-logo">
         <div class="tabs">
-          <a href="#/login${q}" class="${isLogin ? "active" : ""}">${esc(t("btn.login"))}</a>
-          <a href="#/register${q}" class="${!isLogin ? "active" : ""}">${esc(t("btn.create"))}</a>
+          <a href="/login${q}" class="${isLogin ? "active" : ""}">${esc(t("btn.login"))}</a>
+          <a href="/register${q}" class="${!isLogin ? "active" : ""}">${esc(t("btn.create"))}</a>
         </div>
         <form id="authForm" novalidate>
           ${isLogin
@@ -612,7 +612,7 @@
         const { user } = await api(isLogin ? "login" : "register", f);
         USER = user; renderAccount();
         toast(t(isLogin ? "toast.welcome" : "toast.created", { u: user.username }));
-        location.hash = "#/" + next;
+        go("/" + next);
       } catch (err) { $("#authErr", form).textContent = err.message; btn.disabled = false; }
     });
   }
@@ -621,7 +621,7 @@
   function pageCheckout(view) {
     const head = pageHead("fa-lock", t("pg.co.html"), USER ? esc(t("pg.co.sub", { u: USER.username })) : "");
     if (!USER) { view.innerHTML = `<div class="page container narrow-wide">${head}${loginPrompt("prompt.checkout", "checkout")}</div>`; return; }
-    if (!cart.length) { view.innerHTML = `<div class="page container narrow-wide">${head}<div class="panel center auth-prompt"><i class="fa-solid fa-cart-shopping"></i><h3>${esc(t("cart.empty"))}</h3><a href="#/products" class="btn btn-primary">${esc(t("btn.browse"))}</a></div></div>`; return; }
+    if (!cart.length) { view.innerHTML = `<div class="page container narrow-wide">${head}<div class="panel center auth-prompt"><i class="fa-solid fa-cart-shopping"></i><h3>${esc(t("cart.empty"))}</h3><a href="/products" class="btn btn-primary">${esc(t("btn.browse"))}</a></div></div>`; return; }
     const manual = CONFIG.payment_mode !== "test";
     const methods = [
       { id: "card", icon: "fa-solid fa-credit-card", sub: "co.card" },
@@ -665,7 +665,7 @@
         const res = await api("checkout", { items: cart.map(({ id, plan, qty }) => ({ id, plan, qty })), method, waiver: true });
         cart = []; store.set("cart", cart); renderCart();
         toast(t(res.status === "completed" ? "toast.ordered" : "toast.pending"));
-        location.hash = "#/purchases?new=" + res.order_id;
+        go("/purchases?new=" + res.order_id);
       } catch (err) { $("#payErr").textContent = err.message; btn.disabled = false; }
     });
   }
@@ -684,8 +684,8 @@
               ${USER.created ? `<span class="muted small">${esc(t("acct.member", { d: fmtDate(USER.created) }))}</span>` : ""}</div>
           </div>
           <div class="acct-links">
-            <a href="#/purchases" class="btn btn-outline small"><i class="fa-solid fa-bag-shopping"></i> ${esc(t("acct.purchases"))}</a>
-            ${USER.is_admin ? `<a href="#/admin" class="btn btn-outline small"><i class="fa-solid fa-user-shield"></i> ${esc(t("acct.admin"))}</a>` : ""}
+            <a href="/purchases" class="btn btn-outline small"><i class="fa-solid fa-bag-shopping"></i> ${esc(t("acct.purchases"))}</a>
+            ${USER.is_admin ? `<a href="/admin" class="btn btn-outline small"><i class="fa-solid fa-user-shield"></i> ${esc(t("acct.admin"))}</a>` : ""}
           </div>
         </div>
         <form class="panel" id="pwForm" novalidate>
@@ -750,7 +750,7 @@
     view.innerHTML = `<div class="page container admin">
       ${pageHead("fa-user-shield", "Admin <span class='grad'>Panel</span>", `Signed in as <strong>${esc(USER.username)}</strong> · payment mode: <strong class="${ov.config.payment_mode === "test" ? "warn-text" : "ok-text"}">${ov.config.payment_mode === "test" ? "TEST (orders auto-complete)" : "MANUAL (you confirm payments)"}</strong>`)}
       <div class="admin-tabs">${ADMIN_TABS.map(([id, icon, label]) => `
-        <a href="#/admin?tab=${id}" class="${id === tab ? "active" : ""}"><i class="fa-solid ${icon}"></i> ${label}
+        <a href="/admin?tab=${id}" class="${id === tab ? "active" : ""}"><i class="fa-solid ${icon}"></i> ${label}
           ${id === "orders" && ov.pending ? `<b class="count">${ov.pending}</b>` : ""}${id === "stock" && ov.waiting_keys ? `<b class="count warn">${ov.waiting_keys}</b>` : ""}</a>`).join("")}
       </div>
       <div id="adminBody"></div>
@@ -771,16 +771,16 @@
       const stockMap = Object.fromEntries(ov.stock.map((s) => [s.product_id + "|" + s.plan, s.available]));
       body.innerHTML = `
         <div class="stat-grid">
-          ${stat("fa-users", "Users", ov.users, "#/admin?tab=users")}
-          ${stat("fa-receipt", "Orders", ov.orders, "#/admin?tab=orders")}
-          ${stat("fa-hourglass-half", "Awaiting payment", ov.pending, "#/admin?tab=orders")}
-          ${stat("fa-sack-dollar", "Revenue (completed)", usd(ov.revenue_usd), "#/admin?tab=orders")}
-          ${stat("fa-key", "Paid, waiting for a key", ov.waiting_keys, "#/admin?tab=stock")}
-          ${stat("fa-star", "Reviews", ov.reviews, "#/admin?tab=reviews")}
+          ${stat("fa-users", "Users", ov.users, "/admin?tab=users")}
+          ${stat("fa-receipt", "Orders", ov.orders, "/admin?tab=orders")}
+          ${stat("fa-hourglass-half", "Awaiting payment", ov.pending, "/admin?tab=orders")}
+          ${stat("fa-sack-dollar", "Revenue (completed)", usd(ov.revenue_usd), "/admin?tab=orders")}
+          ${stat("fa-key", "Paid, waiting for a key", ov.waiting_keys, "/admin?tab=stock")}
+          ${stat("fa-star", "Reviews", ov.reviews, "/admin?tab=reviews")}
         </div>
-        ${ov.config.payment_mode === "test" ? `<div class="note test-note"><i class="fa-solid fa-flask"></i> <span><strong>Test mode is on.</strong> Card and crypto orders complete instantly without any real payment. Before you open the store, switch to <strong>Manual</strong> in <a class="link" href="#/admin?tab=settings">Settings</a> so every order waits until you confirm the payment.</span></div>` : ""}
-        ${!ov.config.discord_url ? `<div class="note"><i class="fa-brands fa-discord"></i> <span>Your Discord invite isn't set, so every "Open a Ticket" button shows a notice. Add it in <a class="link" href="#/admin?tab=settings">Settings</a>.</span></div>` : ""}
-        ${ov.waiting_keys ? `<div class="note"><i class="fa-solid fa-key"></i> <span><strong>${ov.waiting_keys}</strong> paid item(s) have no key yet. Add keys under <a class="link" href="#/admin?tab=stock">Key stock</a> — they're delivered automatically.</span></div>` : ""}
+        ${ov.config.payment_mode === "test" ? `<div class="note test-note"><i class="fa-solid fa-flask"></i> <span><strong>Test mode is on.</strong> Card and crypto orders complete instantly without any real payment. Before you open the store, switch to <strong>Manual</strong> in <a class="link" href="/admin?tab=settings">Settings</a> so every order waits until you confirm the payment.</span></div>` : ""}
+        ${!ov.config.discord_url ? `<div class="note"><i class="fa-brands fa-discord"></i> <span>Your Discord invite isn't set, so every "Open a Ticket" button shows a notice. Add it in <a class="link" href="/admin?tab=settings">Settings</a>.</span></div>` : ""}
+        ${ov.waiting_keys ? `<div class="note"><i class="fa-solid fa-key"></i> <span><strong>${ov.waiting_keys}</strong> paid item(s) have no key yet. Add keys under <a class="link" href="/admin?tab=stock">Key stock</a> — they're delivered automatically.</span></div>` : ""}
         <div class="panel table-panel">
           <h3 class="panel-title">Products at a glance</h3>
           <table class="table">
@@ -1001,10 +1001,20 @@ This can't be undone. Their username, email, password and reviews are removed an
   };
   const sentence = (s) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1).toLocaleLowerCase(lang);
   function parseHash() {
-    const h = location.hash.replace(/^#\/?/, "");
-    const [name, qs] = h.split("?");
-    return { name: name || "", params: new URLSearchParams(qs || "") };
+    let name = location.pathname.replace(/^\/+|\/+$/g, "").replace(/\.html$/, "");
+    if (name === "index") name = "";
+    return { name, params: new URLSearchParams(location.search) };
   }
+  function go(url) { history.pushState(null, "", url); router(); }
+  /* links to this site change the page without reloading it */
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const a = e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("data-discord") || a.hasAttribute("download")) return;
+    const href = a.getAttribute("href"); if (!href.startsWith("/") || href.startsWith("//")) return;
+    e.preventDefault(); go(href);
+  });
+  /* old //page links keep working */
+  if (location.hash.startsWith("/")) history.replaceState(null, "", location.hash.slice(1));
   let routeSeq = 0;
   async function router(opts = {}) {
     if (!PRODUCTS.length) return;
@@ -1040,7 +1050,7 @@ This can't be undone. Their username, email, password and reviews are removed an
       if (seq === routeSeq) view.innerHTML = `<div class="page container narrow-wide"><div class="panel center auth-prompt"><i class="fa-solid fa-triangle-exclamation"></i><h3>${esc(t("err.load"))}</h3><p>${esc(err.message)}</p></div></div>`;
     }
   }
-  window.addEventListener("hashchange", () => router());
+  window.addEventListener("popstate", () => router());
 
   /* ---------- PayPal popup ---------- */
   if (store.get("paypalClosed", false)) $("#paypalPop").classList.add("hidden");

@@ -22,3 +22,9 @@
 .legal p { white-space: pre-line; }
 .hz-hat { left: -9px; top: -10px; }
 .topbar .logo img { height: 36px; }
+
+.hz-announce { position: relative; z-index: 55; padding: 10px 16px; text-align: center; font-weight: 800; font-size: 13px; letter-spacing: .06em; color: #fff; background: linear-gradient(90deg, #7a00c2, #b400ff 50%, #7a00c2); }
+.hz-announce i { margin-right: 8px; color: #ffe066; }
+.hz-who { display: flex; align-items: center; gap: 9px; min-width: 0; } .hz-who b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hz-pfp { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: #5b14a8; color: #fff; font-style: normal; font-weight: 700; font-size: 14px; }
+.hz-pfp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

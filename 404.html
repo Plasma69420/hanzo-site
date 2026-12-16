@@ -1,1 +1,288 @@
-<!DOCTYPE html><meta charset="utf-8"><title>HANZO Cheats</title><meta http-equiv="refresh" content="0; url=/">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HANZO Cheats — Premium Game Cheats</title>
+  <meta name="description" content="HANZO Cheats: Fortnite, Valorant, Rob Run and HWID spoofer, with Discord support." />
+  <meta name="theme-color" content="#a000ff" />
+  <meta property="og:title" content="Hanzo Cheats" />
+  <meta property="og:image" content="https://hanzocheats.org/assets/img/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/static.css" />
+</head>
+<body>
+  <div class="hz-announce" role="note"><i class="fa-solid fa-triangle-exclamation"></i> STRIVE HAS REBRANDED TO HANZO. ANYONE USING THAT NAME IS A SCAMMER!</div>
+  <div class="bg-grid"></div>
+
+  <!-- Text marked data-i18n / data-i18n-html / data-i18n-ph is filled from js/i18n.js -->
+
+  <!-- ============ HEADER ============ -->
+  <header class="header">
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <a href="/" class="logo" aria-label="HANZO Cheats home"><img src="assets/img/logo.svg" alt="" /><span class="wordmark"><b>Hanzo</b><i>Cheats</i></span></a>
+
+        <div class="top-actions">
+          <div class="dropdown">
+            <button class="pill-btn" data-toggle><i class="fa-solid fa-coins"></i> <span id="currencyLabel">$ USD</span> <i class="fa-solid fa-chevron-down caret"></i></button>
+            <div class="dropdown-menu" id="currencyMenu"></div>
+          </div>
+          <div class="dropdown">
+            <button class="pill-btn" data-toggle><img id="langFlag" src="assets/flags/gb.png" class="flag" alt="" /> <span id="langLabel">English</span> <i class="fa-solid fa-chevron-down caret"></i></button>
+            <div class="dropdown-menu" id="langMenu"></div>
+          </div>
+          <a href="#" class="pill-btn" data-discord><i class="fa-brands fa-discord"></i> Discord</a>
+          <div class="dropdown" id="accountSlot"><a href="/login" class="pill-btn"><i class="fa-solid fa-user"></i> <span data-i18n="nav.login">LOGIN</span></a></div>
+          <button class="pill-btn pill-primary" id="cartBtn"><i class="fa-solid fa-cart-shopping"></i> <span data-i18n="nav.cart">CART</span> <span class="cart-count" id="cartCount" hidden>0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="navbar">
+      <div class="container nav-inner">
+        <ul class="nav-links">
+          <li><a href="/" data-route=""><i class="fa-solid fa-store"></i> <span data-i18n="nav.store">STORE</span></a></li>
+          <li><a href="/products" data-route="products"><i class="fa-solid fa-cubes"></i> <span data-i18n="nav.products">PRODUCTS</span></a></li>
+          <li><a href="/purchases" data-route="purchases"><i class="fa-solid fa-bag-shopping"></i> <span data-i18n="nav.purchases">PURCHASES</span></a></li>
+          <li><a href="/status" data-route="status"><i class="fa-solid fa-chart-line"></i> <span data-i18n="nav.status">STATUS</span></a></li>
+          <li><a href="/reviews" data-route="reviews"><i class="fa-solid fa-star"></i> <span data-i18n="nav.reviews">REVIEWS</span></a></li>
+        </ul>
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" data-i18n-ph="nav.search" placeholder="Search products..." autocomplete="off" />
+          <div class="search-results" id="searchResults"></div>
+        </div>
+        <button class="burger" id="burger" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+   <div id="page-home">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="store">
+      <div class="hero-art" id="heroArt">
+        <img src="assets/img/hero.webp" alt="" />
+      </div>
+      <div class="particles" id="particles"></div>
+
+      <div class="container hero-inner">
+        <span class="badge"><i class="fa-solid fa-gamepad"></i> <span data-i18n="hero.badge">PREMIUM GAMING SOFTWARE</span></span>
+        <h1 class="hero-title" data-i18n-html="hero.title.html">Dominate Every<br />Game with <span class="grad">Private<br />Tools</span></h1>
+        <p class="hero-sub" data-i18n="hero.sub">HANZO delivers secure, high-performance gaming software with fair pricing, instant delivery, and support that responds when you need it.</p>
+        <div class="hero-cta">
+          <a href="/products" class="btn btn-primary"><i class="fa-solid fa-bag-shopping"></i> <span data-i18n="btn.browse">Browse Store</span></a>
+          <a href="/reviews" class="btn btn-ghost"><i class="fa-solid fa-star"></i> <span data-i18n="btn.reviews">View Reviews</span></a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-icon"><i class="fa-solid fa-comments"></i></div><div><strong>55</strong><span>REVIEWS</span></div></div>
+          <div class="stat"><div class="stat-icon"><i class="fa-solid fa-star"></i></div><div><strong>4.9/5</strong><span data-i18n="hero.rating">RATING</span></div></div>
+        </div>
+
+        </div>
+    </section>
+
+    <!-- ============ SUPPORTED GAMES ============ -->
+    <section class="games">
+      <h2 class="section-title center" data-i18n-html="games.title.html">Supported <span class="grad">Games</span></h2>
+      <div class="marquee">
+        <div class="marquee-track" id="gamesTrack"></div>
+      </div>
+    </section>
+
+    <!-- ============ TRENDING ============ -->
+    <section class="trending">
+      <div class="container">
+        <div class="center"><span class="badge"><i class="fa-solid fa-trophy"></i> <span data-i18n="trend.badge">POPULAR PRODUCTS</span></span></div>
+        <h2 class="section-title big center" data-i18n-html="trend.title.html"><span class="grad">Trending</span> Products</h2>
+        <p class="section-sub center" data-i18n="trend.sub">Explore our most popular picks, built for clean performance and trusted by the community.</p>
+        <div class="product-grid" id="productGrid"></div>
+        <div class="center"><a href="/products" class="btn btn-outline"><span data-i18n="trend.all">View All Products</span> <i class="fa-solid fa-arrow-right"></i></a></div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURED SPOOFER ============ -->
+    <section class="featured">
+      <div class="container">
+        <div class="featured-card">
+          <div class="featured-media"><img src="assets/img/best-spoofer.webp" alt="Best Spoofer — HANZO spoofer interface" /></div>
+          <div class="featured-info">
+            <span class="eyebrow">HANZO</span>
+            <h3 data-i18n="feat.title">Undetected Permanent Spoofer</h3>
+            <p data-i18n="feat.desc">Kernel-level identifier spoofing with one-click setup. Works across all major titles and survives reboots.</p>
+            <button class="btn btn-primary" data-add="hwid-spoofer"><i class="fa-solid fa-cart-plus"></i> <span data-i18n="btn.add">Add to Cart</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WHY ============ -->
+    <section class="why">
+      <div class="container">
+        <p class="kicker center" data-i18n="why.kicker">HANZO CHEATS</p>
+        <h2 class="section-title big center" data-i18n-html="why.title.html">Why 12,000+ Players<br />Made the Switch</h2>
+        <div class="divider"></div>
+        <div class="chips center">
+          <span class="chip"><i class="fa-solid fa-circle"></i> <span data-i18n="why.chip1">KERNEL-LEVEL PROTECTION</span></span>
+          <span class="chip chip-amber"><i class="fa-solid fa-rocket"></i> <span data-i18n="why.chip3">INSTANT DELIVERY</span></span>
+        </div>
+
+        <div class="why-grid">
+          <div class="why-col">
+            <div class="feat"><div class="feat-icon"><i class="fa-solid fa-bolt"></i></div><div><h4 data-i18n="why.f1t">Kernel-Level Spoofing</h4><p data-i18n="why.f1d"></p></div></div>
+            <div class="feat"><div class="feat-icon"><i class="fa-solid fa-crosshairs"></i></div><div><h4 data-i18n="why.f2t">Full HWID Coverage</h4><p data-i18n="why.f2d"></p></div></div>
+            <div class="feat"><div class="feat-icon"><i class="fa-regular fa-clock"></i></div><div><h4 data-i18n="why.f3t">10-Minute Activation</h4><p data-i18n="why.f3d"></p></div></div>
+            <div class="feat"><div class="feat-icon"><i class="fa-solid fa-laptop"></i></div><div><h4 data-i18n="why.f4t">Works on Any Setup</h4><p data-i18n="why.f4d"></p></div></div>
+          </div>
+
+          <div class="why-center">
+            <img src="assets/img/logo-slant.svg" alt="" class="why-logo" />
+            <span class="chip"><i class="fa-solid fa-user-shield"></i> <span data-i18n="why.unban">Guaranteed Unban</span></span>
+          </div>
+
+          <div class="why-col right">
+            <div class="feat"><div class="feat-icon"><i class="fa-solid fa-rotate"></i></div><div><h4 data-i18n="why.f5t">Silent OTA Updates</h4><p data-i18n="why.f5d"></p></div></div>
+            <div class="feat"><div class="feat-icon"><i class="fa-solid fa-layer-group"></i></div><div><h4 data-i18n="why.f6t">Works With Any Game</h4><p data-i18n="why.f6d"></p></div></div>
+            <div class="feat"><div class="feat-icon"><i class="fa-regular fa-comment"></i></div><div><h4 data-i18n="why.f7t">24/7 Discord Support</h4><p data-i18n="why.f7d"></p></div></div>
+            <div class="feat"><div class="feat-icon"><i class="fa-solid fa-rotate-left"></i></div><div><h4 data-i18n="why.f8t">Trusted provider</h4><p data-i18n="why.f8d"></p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REVIEWS ============ -->
+    <section class="reviews hz-reviews">
+      <div class="container center">
+        <span class="badge"><i class="fa-regular fa-star"></i> CUSTOMER REVIEWS</span>
+        <h2 class="section-title big center">Customer <span class="grad">Reviews</span></h2>
+        <h3 class="hz-current">Current reviews <span class="grad" id="hzCount"></span></h3>
+        <p class="section-sub center">Real feedback from verified buyers. No filters, no fake reviews.</p>
+        <div class="hz-grid" id="reviewsTrack"></div>
+        <a href="/reviews" class="btn btn-outline">See all reviews <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="faq">
+      <div class="container narrow">
+        <h2 class="section-title big center"><i class="fa-solid fa-circle-question grad-icon"></i> <span data-i18n-html="faq.title.html">Frequently Asked <span class="grad">Questions</span></span></h2>
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="cta">
+      <div class="container">
+        <div class="cta-card">
+          <h2><i class="fa-solid fa-trophy"></i> <span data-i18n-html="cta.title.html">Win Every Match with <span class="grad">HANZO</span></span></h2>
+          <div class="hero-cta center-flex">
+            <a href="/products" class="btn btn-primary"><i class="fa-solid fa-bag-shopping"></i> <span data-i18n="btn.browse">Browse Store</span></a>
+            <a href="/reviews" class="btn btn-ghost"><i class="fa-solid fa-star"></i> <span data-i18n="btn.reviews">View Reviews</span></a>
+          </div>
+          </div>
+      </div>
+    </section>
+   </div>
+
+   <!-- other pages (products, status, purchases, reviews, login, checkout, account, admin) render here -->
+   <div id="page-view" hidden></div>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="logo footer-logo-link"><img src="assets/img/logo.svg" alt="" class="footer-logo" /><span class="wordmark big"><b>Hanzo</b><i>Cheats</i></span></a>
+        <p data-i18n="foot.blurb">Premium gaming software backed by instant delivery, responsive support, and a community that expects precision.</p>
+        <div class="socials">
+          <a href="#" data-discord aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+          <a href="#" data-youtube aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+      </div>
+      <div>
+        <h5><i class="fa-solid fa-gamepad"></i> <span data-i18n="foot.products">SUPPORTED PRODUCTS</span></h5>
+        <ul>
+          <li><a href="/products" data-open="fortnite"><i class="fa-solid fa-crosshairs"></i> Fortnite</a></li>
+          <li><a href="/products" data-open="hwid-spoofer"><i class="fa-solid fa-microchip"></i> <span data-i18n="foot.hwid">HWID Spoofers</span></a></li>
+          <li><a href="/products" data-open="valorant"><i class="fa-regular fa-circle-dot"></i> Valorant</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5><i class="fa-solid fa-link"></i> <span data-i18n="foot.links">QUICK LINKS</span></h5>
+        <ul>
+          <li><a href="/"><i class="fa-solid fa-store"></i> <span data-i18n="link.store">Store</span></a></li>
+          <li><a href="/status"><i class="fa-solid fa-chart-line"></i> <span data-i18n="link.status">Status</span></a></li>
+          <li><a href="#" data-discord><i class="fa-solid fa-headset"></i> <span data-i18n="link.support">Support</span></a></li>
+          <li><a href="/reviews"><i class="fa-solid fa-star"></i> <span data-i18n="link.reviews">Reviews</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h5><i class="fa-solid fa-shield-halved"></i> <span data-i18n="foot.legal">LEGAL</span></h5>
+        <ul>
+          <li><a href="/terms"><i class="fa-solid fa-file-lines"></i> <span data-i18n="link.terms">Terms of Service</span></a></li>
+          <li><a href="/privacy"><i class="fa-solid fa-user-lock"></i> <span data-i18n="link.privacy">Privacy Policy</span></a></li>
+          <li><a href="/refund"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="link.refund">Refund Policy</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year"></span> HANZO Cheats. <span data-i18n="foot.rights">All rights reserved.</span></span>
+    </div>
+  </footer>
+
+  <!-- ============ PAYPAL POPUP ============ -->
+  <aside class="paypal-pop" id="paypalPop">
+    <button class="pop-close" id="popClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <div class="pop-head"><span class="pop-icon"><i class="fa-brands fa-paypal"></i></span> <span data-i18n="pp.head">PAYMENT OPTION</span></div>
+    <h4 data-i18n="pp.title">Pay with PayPal</h4>
+    <p data-i18n="pp.text">Want to pay via PayPal? Open a ticket in our Discord and we'll sort it out for you.</p>
+    <a href="#" class="btn btn-primary btn-block" data-discord><i class="fa-brands fa-discord"></i> <span data-i18n="pp.ticket">Open a Ticket</span></a>
+  </aside>
+
+  <!-- ============ CART DRAWER ============ -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Cart">
+    <div class="drawer-head">
+      <h3><i class="fa-solid fa-cart-shopping"></i> <span data-i18n="cart.title">Your Cart</span></h3>
+      <button class="pop-close static" id="cartClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="total-row"><span data-i18n="cart.total">Total</span><strong id="cartTotal">$0.00</strong></div>
+      <button class="btn btn-primary btn-block" id="checkoutBtn"><i class="fa-solid fa-lock"></i> <span data-i18n="cart.checkout">Checkout</span></button>
+    </div>
+  </aside>
+
+  <!-- ============ PRODUCT MODAL ============ -->
+  <div class="modal" id="productModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="pop-close static modal-close" id="modalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-grid">
+        <div class="modal-media" id="modalMedia"></div>
+        <div class="modal-info">
+          <span class="badge" id="modalStatus"></span>
+          <h3 id="modalTitle"></h3>
+          <p id="modalDesc"></p>
+          <div class="plans" id="modalPlans"></div>
+          <button class="btn btn-primary btn-block" id="modalAdd"><i class="fa-solid fa-cart-plus"></i> <span data-i18n="btn.add">Add to Cart</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/static.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
