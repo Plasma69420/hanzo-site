@@ -1,0 +1,24 @@
+# Keeps the reviews on hanzocheats.org in step with /vouch in Discord.
+name: Sync reviews
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: reviews
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 .github/reviews_sync.py
+      - name: Publish if anything changed
+        run: |
+          git add -A data/reviews.json '*.html'
+          if git diff --cached --quiet; then echo "no new reviews"; exit 0; fi
+          git -c user.name="hanzo-reviews" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update reviews"
+          git push origin HEAD:main
+          git push origin HEAD:gh-pages
