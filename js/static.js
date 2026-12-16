@@ -66,11 +66,9 @@ window.hanzoCheckout = async (lines, total) => {
   });
 };
 
-/* December: the snow and Santa hat from the original site */
+/* December: the snow from the original site */
 (() => {
   if (new Date().getMonth() !== 11) return;
-  const logo = document.querySelector(".topbar .logo");
-  if (logo) logo.insertAdjacentHTML("beforeend", '<svg class="hz-hat" viewBox="0 0 24 20" aria-hidden="true"><path d="M3 15C4 7 9 2 15 3c3 .5 5 3 6 7l-3-1-1 6z" fill="#e0243a"/><rect x="2" y="13.5" width="17" height="4" rx="2" fill="#fff"/><circle cx="21" cy="11" r="2.6" fill="#fff"/></svg>');
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.createElement("canvas"); c.id = "hzSnow"; document.body.appendChild(c);
   const x = c.getContext("2d"); let W, H, f;
