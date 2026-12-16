@@ -1,6 +1,6 @@
 /* GitHub Pages has no server.py: answer the front end's /api calls here, and fix the text that assumed one. */
 (() => {
-  const DISCORD = "https://discord.gg/strivecheats";
+  const DISCORD = "https://discord.gg/hanzocheats";
   const real = window.fetch.bind(window);
   const json = (o, status = 200) => Promise.resolve(new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } }));
   window.fetch = (url, opts) => {
