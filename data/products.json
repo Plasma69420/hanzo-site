@@ -41,7 +41,8 @@
         "price": 249.99,
         "variant": 416472
       }
-    ]
+    ],
+    "game": "fortnite"
   },
   {
     "id": "valorant",
@@ -75,7 +76,8 @@
         "price": 249.99,
         "variant": 427826
       }
-    ]
+    ],
+    "game": "valorant"
   },
   {
     "id": "hwid-spoofer",
@@ -99,7 +101,8 @@
         "price": 49.99,
         "variant": 416479
       }
-    ]
+    ],
+    "game": "hwid-spoofer"
   },
   {
     "id": "rob-run",
@@ -138,13 +141,14 @@
         "price": 109.99,
         "variant": 426222
       }
-    ]
+    ],
+    "game": "rob-run"
   },
   {
     "id": "rust-private",
     "title": "Rust Private",
     "category": "Games",
-    "image": "assets/img/rust.jpg",
+    "image": "assets/img/p-rust.jpg",
     "banner": "",
     "status": "undetected",
     "updated": "2026-12-02",
@@ -172,13 +176,14 @@
         "price": 59.99,
         "variant": 419840
       }
-    ]
+    ],
+    "game": "rust"
   },
   {
     "id": "wardogs",
     "title": "Wardogs",
     "category": "Games",
-    "image": "assets/img/wardogs.jpg",
+    "image": "assets/img/p-wardogs.jpg",
     "banner": "",
     "status": "undetected",
     "updated": "2026-12-02",
@@ -211,13 +216,14 @@
         "price": 149.99,
         "variant": 427812
       }
-    ]
+    ],
+    "game": "wardogs"
   },
   {
     "id": "apex-legends",
     "title": "Apex Legends",
     "category": "Games",
-    "image": "assets/img/apex-legends.jpg",
+    "image": "assets/img/p-apex-legends.jpg",
     "banner": "",
     "status": "undetected",
     "updated": "2026-12-02",
@@ -235,13 +241,14 @@
         "price": 49.99,
         "variant": 427816
       }
-    ]
+    ],
+    "game": "apex"
   },
   {
     "id": "arc-raiders",
     "title": "Arc Raiders",
     "category": "Games",
-    "image": "assets/img/arc-raiders.jpg",
+    "image": "assets/img/p-arc-raiders.jpg",
     "banner": "",
     "status": "undetected",
     "updated": "2026-12-02",
@@ -264,13 +271,14 @@
         "price": 44.99,
         "variant": 416743
       }
-    ]
+    ],
+    "game": "arc-raiders"
   },
   {
     "id": "temp-spoofer",
     "title": "Temp Spoofer",
     "category": "Spoofers",
-    "image": "assets/img/temp-spoofer.jpg",
+    "image": "assets/img/p-temp-spoofer.jpg",
     "banner": "assets/img/banner-temp-spoofer.webp",
     "status": "undetected",
     "updated": "2026-12-02",
@@ -298,13 +306,14 @@
         "price": 59.9,
         "variant": 421204
       }
-    ]
+    ],
+    "game": "hwid-spoofer"
   },
   {
     "id": "fortnite-ai",
     "title": "Fortnite AI Aim",
     "category": "Games",
-    "image": "assets/img/fortnite-ai.jpg",
+    "image": "assets/img/p-fortnite-ai.jpg",
     "banner": "",
     "status": "undetected",
     "updated": "2026-12-02",
@@ -327,6 +336,7 @@
         "price": 50,
         "variant": 425028
       }
-    ]
+    ],
+    "game": "fortnite"
   }
 ]

@@ -214,11 +214,17 @@
     card.addEventListener("click", () => openProduct(p.id));
     return card;
   }
+  const GAME_NAMES = { fortnite: "Fortnite", valorant: "Valorant", "hwid-spoofer": "HWID Spoofer", "rob-run": "Rob Run", rust: "Rust", wardogs: "Wardogs", apex: "Apex Legends", "arc-raiders": "Arc Raiders" };
   function renderTrending() {
     const grid = $("#productGrid");
     grid.innerHTML = "";
-    const list = PRODUCTS.filter((p) => p.trending).slice(0, 4);
-    (list.length ? list : PRODUCTS.slice(0, 4)).forEach((p) => grid.appendChild(productCard(p)));
+    ["fortnite", "valorant", "hwid-spoofer", "rob-run"].forEach((g) => {
+      const items = PRODUCTS.filter((p) => p.game === g); if (!items.length) return;
+      const card = productCard({ ...items[0], title: GAME_NAMES[g], plans: items.flatMap((p) => p.plans) });
+      const fresh = card.cloneNode(true);   // drop the "open one product" click
+      fresh.addEventListener("click", () => { location.hash = "#/products?game=" + g; });
+      grid.appendChild(fresh);
+    });
   }
 
   /* ---------- product modal ---------- */
@@ -309,7 +315,7 @@
     closeCart(); window.hanzoCheckout(lines, usd(cartTotal()));
   });
   $$("[data-add]").forEach((b) => b.addEventListener("click", () => openProduct(b.dataset.add)));
-  document.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) pendingOpen = a.dataset.open; });
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); location.hash = "#/products?game=" + a.dataset.open; } });
 
   /* ---------- search ---------- */
   const sInput = $("#searchInput"), sRes = $("#searchResults");
@@ -333,13 +339,10 @@
 
   /* ---------- home: reviews marquee ---------- */
   function reviewCard(r) {
-    const prod = r.product_id && productById(r.product_id);
-    return `<article class="review">
-        <div class="review-head"><span class="avatar">${esc(r.username[0].toUpperCase())}</span>
-          <div><strong>${esc(r.username)}</strong><span class="verified"><i class="fa-solid fa-circle-check"></i> ${esc(t("rev.verified"))}</span></div></div>
-        <div class="stars">${stars(r.stars)}</div>
+    return `<article class="review hz-rev">
+        <div class="hz-rev-top"><div class="stars">${stars(r.stars)}</div><span>${fmtDate(r.created)}</span></div>
         <p>${esc(r.text)}</p>
-        <div class="review-foot">${prod ? esc(prod.title) + " · " : ""}${fmtDate(r.created)}</div>
+        <div class="hz-rev-foot"><span>${esc(r.username)}</span><em><i class="fa-solid fa-circle-check"></i> Verified</em></div>
       </article>`;
   }
   let homeReviewsSeq = 0;
@@ -353,10 +356,8 @@
         track.innerHTML = `<div class="review review-empty"><i class="fa-regular fa-comment-dots"></i><p>${esc(t("rev.empty"))} <a href="#/reviews" class="link">${esc(t("rev.first"))}</a></p></div>`;
         return;
       }
-      track.parentElement.classList.remove("static");
-      const html = reviews.slice(0, 12).map(reviewCard).join("");
-      const reps = Math.max(2, Math.ceil(8 / reviews.length) * 2); // enough copies to fill the strip; even so the loop is seamless
-      track.innerHTML = html.repeat(reps);
+      const count = document.getElementById("hzCount"); if (count) count.textContent = reviews.length;
+      track.innerHTML = reviews.slice(0, 8).map(reviewCard).join("");
     } catch (err) {
       if (seq !== homeReviewsSeq) return;
       track.parentElement.classList.add("static");
@@ -399,10 +400,11 @@
   function pageProducts(view, params) {
     const cats = ["All", ...new Set(PRODUCTS.map((p) => p.category))];
     let cat = "All", sort = "popular", q = params.get("q") || "";
+    const game = GAME_NAMES[params.get("game")] ? params.get("game") : "";
     view.innerHTML = `<div class="page container">
-      ${pageHead("fa-cubes", t("pg.products.html"), esc(t("pg.products.sub")))}
+      ${game ? pageHead("fa-cubes", esc(GAME_NAMES[game]) + " <span class='grad'>Products</span>", 'Pick the one you want. <a class="link" href="#/products">See all products</a>') : pageHead("fa-cubes", t("pg.products.html"), esc(t("pg.products.sub")))}
       <div class="toolbar">
-        <div class="chips-row" id="catChips">${cats.map((c) => `<button class="filter-chip ${c === cat ? "active" : ""}" data-cat="${esc(c)}">${esc(tr("cat.", c))}</button>`).join("")}</div>
+        <div class="chips-row" id="catChips" ${game ? "hidden" : ""}>${cats.map((c) => `<button class="filter-chip ${c === cat ? "active" : ""}" data-cat="${esc(c)}">${esc(tr("cat.", c))}</button>`).join("")}</div>
         <div class="toolbar-right">
           <div class="field-inline"><i class="fa-solid fa-magnifying-glass"></i><input id="pSearch" placeholder="${esc(t("filter.ph"))}" value="${esc(q)}"></div>
           <select id="pSort" class="select">
@@ -414,7 +416,7 @@
     </div>`;
     const draw = () => {
       const needle = q.toLowerCase();
-      let list = PRODUCTS.filter((p) => (cat === "All" || p.category === cat) && p.title.toLowerCase().includes(needle));
+      let list = PRODUCTS.filter((p) => (!game || p.game === game) && (cat === "All" || p.category === cat) && p.title.toLowerCase().includes(needle));
       if (sort === "low") list = [...list].sort((a, b) => fromPrice(a) - fromPrice(b));
       if (sort === "high") list = [...list].sort((a, b) => fromPrice(b) - fromPrice(a));
       if (sort === "name") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
