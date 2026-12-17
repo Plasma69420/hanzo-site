@@ -169,7 +169,7 @@
     const slot = $("#accountSlot");
     slot.classList.remove("open");
     slot.innerHTML = USER
-      ? `<button class="pill-btn" data-toggle><i class="fa-solid ${USER.is_admin ? "fa-user-shield" : "fa-user"}"></i> ${esc(USER.username)} <i class="fa-solid fa-chevron-down caret"></i></button>
+      ? `<button class="pill-btn" data-toggle>${USER.avatar ? `<img class="hz-av" src="${esc(USER.avatar)}" alt="" referrerpolicy="no-referrer">` : `<i class="fa-solid fa-user"></i>`} ${esc(USER.username)} <i class="fa-solid fa-chevron-down caret"></i></button>
          <div class="dropdown-menu right">
            <a href="/purchases"><i class="fa-solid fa-bag-shopping"></i> ${esc(t("acct.purchases"))}</a>
            <a href="/reviews"><i class="fa-solid fa-star"></i> ${esc(t("acct.review"))}</a>
@@ -494,6 +494,39 @@
     </div>`;
   }
   async function pagePurchases(view, params) {
+    const head = (sub) => pageHead("fa-bag-shopping", "Your <span class='grad'>Purchases</span>", sub || "");
+    if (!USER) { view.innerHTML = `<div class="page container narrow-wide">${head()}${loginPrompt("prompt.purchases", "purchases")}</div>`; return; }
+    view.innerHTML = `<div class="page container narrow-wide">${head()}<div class="panel center muted"><i class="fa-solid fa-spinner fa-spin"></i> Loading your orders...</div></div>`;
+    let d;
+    try { d = await api("orders"); }
+    catch (err) {
+      if (err.code === "auth") { USER = null; renderAccount(); go("/login?next=purchases"); return; }
+      view.innerHTML = `<div class="page container narrow-wide">${head()}<div class="panel center"><p class="form-error">${esc(err.message)}</p></div></div>`; return;
+    }
+    const mine = (d.orders || []).slice().sort((a, b) => String(b.created).localeCompare(String(a.created)));
+    const pill = (s) => { s = String(s || "").toLowerCase();
+      const k = /complet|paid|deliver/.test(s) ? "ok" : /pend|wait|process|unpaid/.test(s) ? "wait" : "bad";
+      const label = k === "ok" ? "Completed" : k === "wait" ? "Waiting for payment" : (s ? s[0].toUpperCase() + s.slice(1).replace(/_/g, " ") : "Unknown");
+      return `<span class="hz-pill ${k}">${esc(label)}</span>`; };
+    const when = (c) => { const t = new Date(c); return isNaN(t) ? "" : t.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
+    view.innerHTML = `<div class="page container narrow-wide">
+      ${head(esc("Orders bought with " + (USER.email || "your Discord email")))}
+      ${d.note ? `<div class="panel center muted">${esc(d.note)}</div>` : ""}
+      ${!mine.length ? `<div class="panel center auth-prompt"><i class="fa-solid fa-box-open"></i><h3>No purchases found</h3>
+        <p>Orders show here when they were bought with the email on your Discord account. Bought with a different email? Open a ticket with your order number.</p>
+        <a href="/products" class="btn btn-primary"><i class="fa-solid fa-bag-shopping"></i> Browse products</a></div>` : ""}
+      ${mine.map((o) => `<div class="panel order">
+        <div class="order-head">
+          <div><strong>Order #${esc(o.id)}</strong><span class="muted"> · ${esc(when(o.created))}${o.method ? " · " + esc(String(o.method).replace(/_/g, " ")) : ""}</span></div>
+          <div class="order-right">${pill(o.status)}<strong>${money(+o.total || 0)}</strong></div>
+        </div>
+        <div class="order-items">${(o.items || []).map((it) => `<div class="order-item">
+          <div><strong>${esc(it.title || "Product")}</strong>${it.variant ? `<span class="muted"> · ${esc(it.variant)}</span>` : ""}${it.qty > 1 ? `<span class="muted"> × ${esc(it.qty)}</span>` : ""}</div>
+          <span class="muted"><i class="fa-solid fa-envelope"></i> Key sent by email</span></div>`).join("")}</div>
+      </div>`).join("")}
+      ${mine.length ? `<p class="muted small-print center">Lost a key? Open a ticket in our Discord with the order number.</p>` : ""}
+    </div>`;
+    return;
     view.innerHTML = `<div class="page container narrow-wide">${pageHead("fa-bag-shopping", "Your <span class='grad'>Purchases</span>")}<div class="panel" style="text-align:center;padding:34px"><p style="margin-bottom:18px">Your keys arrive by email, or in your ticket on our Discord. Lost one? Open a ticket with your invoice ID.</p><a href="#" data-discord class="btn btn-primary" id="hzStubGo"><i class="fa-brands fa-discord"></i> Open our Discord</a></div></div>`;
     const go = view.querySelector("#hzStubGo"); go.href = CONFIG.discord_url; go.target = "_blank"; go.rel = "noopener";
     return;
@@ -575,6 +608,19 @@
 
   /* ----- LOGIN / REGISTER ----- */
   function pageAuth(view, params, mode) {
+    const nextQ = params.get("next") || "";
+    if (USER) { go("/" + (nextQ || "account")); return; }
+    view.innerHTML = `<div class="page container auth-wrap"><div class="panel auth-card hz-login">
+      <img src="assets/img/logo.svg" alt="" class="auth-logo">
+      <h2>Welcome to <span class="grad">Hanzo</span></h2>
+      <p class="muted">Log in with Discord to see your purchases. No password needed.</p>
+      <a href="#" class="btn btn-primary btn-block hz-discord-btn" id="hzDiscordLogin"><i class="fa-brands fa-discord"></i> Continue with Discord</a>
+      ${HzAuth.error ? `<p class="form-error">${esc(HzAuth.error)}</p>` : ""}
+      <p class="muted small-print">You don't need an account to buy. Your purchases show here when they were bought with the email on your Discord account.</p>
+    </div></div>`;
+    HzAuth.error = "";
+    $("#hzDiscordLogin", view).addEventListener("click", (e) => { e.preventDefault(); location.href = HzAuth.loginUrl(nextQ ? "/" + nextQ : ""); });
+    return;
     view.innerHTML = `<div class="page container narrow-wide">${pageHead("fa-user", "No <span class='grad'>account</span> needed")}<div class="panel" style="text-align:center;padding:34px"><p style="margin-bottom:18px">You do not need to log in to buy. Add what you want to the cart and check out. For help with an order, open a ticket.</p><a href="#" data-discord class="btn btn-primary" id="hzStubGo"><i class="fa-brands fa-discord"></i> Open our Discord</a></div></div>`;
     const go = view.querySelector("#hzStubGo"); go.href = CONFIG.discord_url; go.target = "_blank"; go.rel = "noopener";
     return;
@@ -672,6 +718,23 @@
 
   /* ----- ACCOUNT ----- */
   function pageAccount(view) {
+    if (!USER) { view.innerHTML = `<div class="page container narrow-wide">${pageHead("fa-user", "Your <span class='grad'>Account</span>")}${loginPrompt("prompt.account", "account")}</div>`; return; }
+    view.innerHTML = `<div class="page container narrow-wide">
+      ${pageHead("fa-user", "Your <span class='grad'>Account</span>")}
+      <div class="panel hz-acct">
+        <img class="hz-acct-av" src="${esc(USER.avatar)}" alt="" referrerpolicy="no-referrer">
+        <div class="hz-acct-who"><strong>${esc(USER.username)}</strong><span class="muted">@${esc(USER.handle || USER.username)}</span>${USER.email ? `<span class="muted">${esc(USER.email)}</span>` : ""}</div>
+        <span class="hz-pill ok"><i class="fa-brands fa-discord"></i> Linked with Discord</span>
+      </div>
+      <div class="hz-acct-links">
+        <a href="/purchases" class="panel"><i class="fa-solid fa-bag-shopping"></i><strong>My purchases</strong><span class="muted">Orders bought with your Discord email</span></a>
+        <a href="#" data-discord class="panel" id="hzAcctTicket"><i class="fa-brands fa-discord"></i><strong>Get help</strong><span class="muted">Open a ticket in our Discord</span></a>
+        <a href="/products" class="panel"><i class="fa-solid fa-store"></i><strong>Shop</strong><span class="muted">Browse all products</span></a>
+      </div>
+      <p class="center"><button class="btn btn-outline small" data-logout><i class="fa-solid fa-right-from-bracket"></i> Log out</button></p>
+    </div>`;
+    const tk = $("#hzAcctTicket", view); tk.href = CONFIG.discord_url; tk.target = "_blank"; tk.rel = "noopener";
+    return;
     if (!USER) { view.innerHTML = `<div class="page container narrow-wide">${pageHead("fa-gear", t("pg.acct.html"))}${loginPrompt("prompt.account", "account")}</div>`; return; }
     view.innerHTML = `<div class="page container narrow-wide">
       ${pageHead("fa-gear", t("pg.acct.html"))}

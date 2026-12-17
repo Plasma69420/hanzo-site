@@ -6,7 +6,7 @@
   const css = document.createElement("style");
   css.textContent = `
 .hz-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 90; }
-.navbar { position: relative; z-index: 40; }
+.navbar { position: relative; z-index: 1; }   /* below .topbar (z 2) so its dropdowns open over the lights */
 .hz-lights { position: absolute; left: 0; top: 100%; margin-top: -2px; pointer-events: none; overflow: visible; }
 .hz-tw { animation: hz-twinkle 3.2s ease-in-out infinite; }
 .hz-tw.b { animation-delay: -1.6s; }

@@ -28,7 +28,7 @@
     .map(([t, b]) => t === "Who can buy" ? [t, "You must be at least 18, or the age of majority where you live, to buy from HANZO. By placing an order you confirm that you are."]
       : t === "Payments" ? [t, "Prices are set in US dollars; other currencies are shown for convenience only. Payment is taken by Cash App or Solana through SellApp, and an order is complete once payment is confirmed."] : [t, b]);
   LEGAL.privacy = [
-    ["What we store", "This website has no accounts. When you buy, your email and order are handled by our payment provider, SellApp, so we can deliver your key."],
+    ["What we store", "You can buy without an account. If you log in with Discord, your Discord name, avatar and email are kept in your browser only, and used to show the orders bought with that email. Payments and orders are handled by our payment provider, SellApp, so we can deliver your key."],
     ["Cookies and your browser", "Your cart and currency choice are saved in your own browser and never sent to us. We don't use advertising or tracking cookies."],
     ["Third-party services", "Our pages load fonts from Google Fonts and icons from cdnjs (Cloudflare), so those services see your IP address when you visit."],
     ["Your rights", "To ask about data connected to your Discord ticket, or to have it deleted, open a ticket in our Discord."],
@@ -78,4 +78,64 @@ LEGAL.refund = [["Digital products are final", "All Products are digital and del
   document.getElementById("hzStoryOpen").addEventListener("click", () => box.showModal());
   document.getElementById("hzStoryClose").addEventListener("click", () => box.close());
   box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+})();
+
+/* Discord login: Discord's own sign-in page, then back to /login with a token that only lives in this browser */
+(() => {
+  const CLIENT = "1558554710384844972", BOT = "https://plasma-bot-production.up.railway.app", KEY = "hanzo_auth";
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
+  const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || "null"); if (a && a.exp > Date.now() && a.user) return a; } catch { } return null; };
+  const drop = () => { try { localStorage.removeItem(KEY); } catch { } };
+  const avatar = (u) => u.avatar
+    ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${String(u.avatar).startsWith("a_") ? "gif" : "png"}?size=128`
+    : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(u.id) >> 22n) % 6n)}.png`;
+  const asUser = (a) => a && { id: a.user.id, username: a.user.global_name || a.user.username, handle: a.user.username, email: a.user.email || "", avatar: avatar(a.user), discord: true };
+  window.HzAuth = {
+    error: "",
+    loginUrl(next) {
+      const state = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now();
+      try { sessionStorage.setItem("hanzo_state", state); next ? sessionStorage.setItem("hanzo_next", next) : sessionStorage.removeItem("hanzo_next"); } catch { }
+      return "https://discord.com/oauth2/authorize?response_type=token&client_id=" + CLIENT + "&scope=" + encodeURIComponent("identify email") +
+        "&state=" + encodeURIComponent(state) + "&redirect_uri=" + encodeURIComponent(location.origin + "/login");
+    },
+  };
+  // Discord sends people back to /login#access_token=...; take it out of the address bar before anything else reads it
+  const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+  let pending = null;
+  if (h.get("access_token")) {
+    let ok = false;
+    try { ok = !!h.get("state") && h.get("state") === sessionStorage.getItem("hanzo_state"); sessionStorage.removeItem("hanzo_state"); } catch { }
+    if (ok) pending = { token: h.get("access_token"), exp: Date.now() + Math.max(60, +h.get("expires_in") || 604800) * 1000 - 60000 };
+    else HzAuth.error = "Login check failed. Please try again.";
+    history.replaceState(null, "", location.pathname);
+  } else if (q.get("error")) {
+    HzAuth.error = q.get("error") === "access_denied" ? "Login was cancelled." : "Discord returned an error. Please try again.";
+    history.replaceState(null, "", location.pathname);
+  }
+  const inner = window.fetch;
+  const signIn = async () => {
+    if (!pending) return;
+    const p = pending; pending = null;
+    try {
+      const r = await inner("https://discord.com/api/v10/users/@me", { headers: { Authorization: "Bearer " + p.token } });
+      if (!r.ok) throw 0;
+      localStorage.setItem(KEY, JSON.stringify({ ...p, user: await r.json() }));
+      let nx = null; try { nx = sessionStorage.getItem("hanzo_next"); sessionStorage.removeItem("hanzo_next"); } catch { }
+      history.replaceState(null, "", nx && nx[0] === "/" && nx[1] !== "/" ? nx : "/account");
+    } catch { HzAuth.error = "Could not read your Discord profile. Please try again."; }
+  };
+  window.fetch = async (url, opts) => {
+    if (url === "/api/me") { await signIn(); return json({ user: asUser(read()) }); }
+    if (url === "/api/logout") { drop(); return json({ ok: true }); }
+    if (url === "/api/orders") {
+      const a = read(); if (!a) return json({ error: "Please log in again.", code: "auth" }, 401);
+      try {
+        const r = await inner(BOT + "/api/orders", { headers: { Authorization: "Bearer " + a.token } });
+        if (r.status === 401) { drop(); return json({ error: "Your login expired. Please log in again.", code: "auth" }, 401); }
+        if (r.ok) return r;
+      } catch { }
+      return json({ error: "Could not load your orders right now. Please try again in a moment." }, 502);
+    }
+    return inner(url, opts);
+  };
 })();

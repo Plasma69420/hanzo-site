@@ -39,3 +39,23 @@
 .hz-story p { margin: 0 0 14px; font-size: 15px; line-height: 1.65; }
 .hz-story .hz-sign { margin: 0; font-weight: 700; color: #c08bff; }
 .hz-story-x { position: absolute; top: 12px; right: 16px; background: none; border: 0; color: #8d8899; font-size: 28px; cursor: pointer; }
+
+/* Discord login */
+.hz-login { text-align: center; }
+.hz-login h2 { margin: 6px 0 8px; }
+.hz-login .small-print { margin-top: 16px; }
+.hz-discord-btn { background: #5865f2 !important; box-shadow: 0 8px 24px -10px rgba(88,101,242,.9) !important; margin-top: 18px; }
+.hz-discord-btn:hover { background: #4752c4 !important; }
+.hz-av { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; margin-right: 2px; }
+.hz-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid; }
+.hz-pill.ok { color: #6ee7a0; border-color: rgba(110,231,160,.35); background: rgba(110,231,160,.08); }
+.hz-pill.wait { color: #fcd34d; border-color: rgba(252,211,77,.35); background: rgba(252,211,77,.08); }
+.hz-pill.bad { color: #fca5a5; border-color: rgba(252,165,165,.35); background: rgba(252,165,165,.08); }
+.hz-acct { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.hz-acct-av { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--p1, #9b4dff); }
+.hz-acct-who { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 180px; }
+.hz-acct-who strong { font-size: 18px; }
+.hz-acct-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 16px 0 22px; }
+.hz-acct-links .panel { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; transition: border-color .2s, transform .2s; }
+.hz-acct-links .panel:hover { border-color: var(--line-2); transform: translateY(-2px); }
+.hz-acct-links i { font-size: 20px; color: #c9b8ff; margin-bottom: 6px; }
