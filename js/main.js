@@ -183,7 +183,7 @@
     if (!e.target.closest("[data-logout]")) return;
     try { await api("logout", {}); } catch {}
     USER = null; renderAccount(); toast(t("toast.loggedout"));
-    if (["purchases", "checkout", "account", "admin"].includes(parseHash().name)) go("/");
+    if (["purchases", "account", "admin"].includes(parseHash().name)) go("/");
     else router();
   });
 
@@ -302,7 +302,7 @@
     else if (b.dataset.rm) cart.splice(+b.dataset.rm, 1);
     else return;
     store.set("cart", cart); renderCart();
-    if (parseHash().name === "checkout") router();
+    if (parseHash().name === "checkout") router({ keepModals: true }); // redraw the summary, leave the drawer open
   });
   $("#cartItems").addEventListener("click", (e) => { if (e.target.closest("a")) closeCart(); });
   const openCart = () => { $("#cartDrawer").classList.add("open"); $("#overlay").classList.add("open"); };
@@ -310,10 +310,7 @@
   $("#cartBtn").addEventListener("click", openCart);
   $("#cartClose").addEventListener("click", closeCart);
   $("#overlay").addEventListener("click", closeCart);
-  $("#checkoutBtn").addEventListener("click", () => {
-    const lines = cart.map((l) => { const p = productById(l.id), pl = p.plans[l.plan]; return { title: p.title, plan: pl.label, qty: l.qty, variant: pl.variant, url: p.sellapp, total: usd(pl.price * l.qty) }; });
-    closeCart(); window.hanzoCheckout(lines, usd(cartTotal()));
-  });
+  $("#checkoutBtn").addEventListener("click", () => { closeCart(); go("/checkout"); });
   $$("[data-add]").forEach((b) => b.addEventListener("click", () => openProduct(b.dataset.add)));
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); go("/products?game=" + a.dataset.open); } });
 
@@ -663,56 +660,104 @@
     });
   }
 
-  /* ----- CHECKOUT ----- */
+  /* ----- CHECKOUT -----
+     One SellApp order for the whole cart: our bot (Railway) creates it and answers with SellApp's payment page.
+     If the bot can't be reached, each product can still be paid on its own SellApp page. */
+  const PAY_BOT = "https://plasma-bot-production.up.railway.app";
+  const PAY_METHODS = [
+    { id: "CASHAPP", name: "method.cashapp", sub: "co.cashapp", logo: `<span class="pay-logo cashapp">$</span>` },
+    { id: "SOL", name: "method.sol", sub: "co.sol", logo: `<span class="pay-logo sol"><svg viewBox="0 0 24 20" aria-hidden="true"><defs><linearGradient id="solGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9945ff"/><stop offset="1" stop-color="#14f195"/></linearGradient></defs><path fill="url(#solGrad)" d="M4 1h19l-3 4H1zM1 8h19l3 4H4zM4 15h19l-3 4H1z"/></svg></span>` },
+  ];
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  let coEmail = "";   // kept while the page redraws (cart edits, language or currency change)
   function pageCheckout(view) {
-    const head = pageHead("fa-lock", t("pg.co.html"), USER ? esc(t("pg.co.sub", { u: USER.username })) : "");
-    if (!USER) { view.innerHTML = `<div class="page container narrow-wide">${head}${loginPrompt("prompt.checkout", "checkout")}</div>`; return; }
-    if (!cart.length) { view.innerHTML = `<div class="page container narrow-wide">${head}<div class="panel center auth-prompt"><i class="fa-solid fa-cart-shopping"></i><h3>${esc(t("cart.empty"))}</h3><a href="/products" class="btn btn-primary">${esc(t("btn.browse"))}</a></div></div>`; return; }
-    const manual = CONFIG.payment_mode !== "test";
-    const methods = [
-      { id: "card", icon: "fa-solid fa-credit-card", sub: "co.card" },
-      { id: "crypto", icon: "fa-brands fa-bitcoin", sub: "co.crypto" },
-      { id: "paypal", icon: "fa-brands fa-paypal", sub: "co.paypal" },
-    ];
+    const head = pageHead("fa-lock", t("pg.co.html"), esc(t("co.sub")));
+    const last = store.get("lastPay", null);
+    const resume = last && Date.now() - last.at < 2 * 3600e3
+      ? `<div class="note co-resume"><i class="fa-solid fa-clock-rotate-left"></i><span>${esc(t("co.resume"))}</span><a class="btn btn-primary small" href="${esc(last.url)}">${esc(t("co.resume.btn"))}</a></div>` : "";
+    if (!cart.length) {
+      view.innerHTML = `<div class="page container narrow-wide">${head}${resume}<div class="panel center auth-prompt"><i class="fa-solid fa-cart-shopping"></i><h3>${esc(t("cart.empty"))}</h3><a href="/products" class="btn btn-primary">${esc(t("btn.browse"))}</a></div></div>`;
+      return;
+    }
+    if (!coEmail && USER && USER.email) coEmail = USER.email;
+    const method = PAY_METHODS.some((m) => m.id === store.get("payMethod")) ? store.get("payMethod") : PAY_METHODS[0].id;
+    const total = cartTotal();
     view.innerHTML = `<div class="page container narrow-wide">
-      ${head}
-      <div class="checkout">
-        <div class="panel">
-          <h3 class="panel-title">${esc(t("co.method"))}</h3>
-          <div class="methods">${methods.map((m, i) => `
-            <label class="method"><input type="radio" name="method" value="${m.id}" ${i === 0 ? "checked" : ""}>
-              <i class="${m.icon}"></i>
-              <div><strong>${esc(t("method." + m.id))}</strong><span>${esc(t(m.sub))}</span></div></label>`).join("")}
+      ${head}${resume}
+      <form class="checkout" id="coForm" novalidate>
+        <div class="co-main">
+          <div class="panel">
+            <h3 class="panel-title"><span class="co-step">1</span> ${esc(t("co.contact"))}</h3>
+            <label class="co-field">${esc(t("co.email"))}
+              <input type="email" id="coEmail" name="email" autocomplete="email" inputmode="email" required placeholder="you@example.com" value="${esc(coEmail)}">
+            </label>
+            <p class="muted co-hint"><i class="fa-solid fa-envelope"></i> ${esc(t("co.email.hint"))}</p>
           </div>
-          ${manual
-            ? `<div class="note"><i class="fa-brands fa-discord"></i> <span>${esc(t("co.manual"))}</span></div>`
-            : `<div class="note test-note"><i class="fa-solid fa-flask"></i> <span>${esc(t("co.test"))}</span></div>`}
+          <div class="panel">
+            <h3 class="panel-title"><span class="co-step">2</span> ${esc(t("co.method"))}</h3>
+            <div class="methods">${PAY_METHODS.map((m) => `
+              <label class="method"><input type="radio" name="method" value="${m.id}" ${m.id === method ? "checked" : ""}>
+                ${m.logo}
+                <div><strong>${esc(t(m.name))}</strong><span>${esc(t(m.sub))}</span></div></label>`).join("")}
+            </div>
+            <div class="note"><i class="fa-solid fa-shield-halved"></i> <span>${esc(t("co.secure"))}</span></div>
+          </div>
         </div>
-        <div class="panel">
-          <h3 class="panel-title">${esc(t("co.summary"))}</h3>
+        <div class="panel co-summary">
+          <h3 class="panel-title co-sum-head"><span>${esc(t("co.summary"))}</span><button type="button" class="link co-edit" id="coEdit">${esc(t("co.edit"))}</button></h3>
           ${cart.map((l) => { const p = productById(l.id), pl = p.plans[l.plan]; return `
-            <div class="sum-line"><span>${esc(p.title)} <em class="muted">· ${esc(tr("plan.", pl.label))} × ${l.qty}</em></span><strong>${money(pl.price * l.qty)}</strong></div>`; }).join("")}
-          <div class="sum-line total"><span>${esc(t("cart.total"))}</span><strong>${money(cartTotal())}</strong></div>
+            <div class="co-line">
+              <img src="${esc(p.image)}" alt="" onerror="this.style.visibility='hidden'">
+              <div class="co-line-info"><strong>${esc(p.title)}</strong><span class="muted">${esc(tr("plan.", pl.label))}${l.qty > 1 ? ` × ${l.qty}` : ""}</span></div>
+              <strong>${money(pl.price * l.qty)}</strong>
+            </div>`; }).join("")}
+          <div class="sum-line total"><span>${esc(t("cart.total"))}</span><strong>${money(total)}</strong></div>
+          ${currency !== "USD" ? `<p class="muted co-usd">${esc(t("co.usd", { usd: usd(total) }))}</p>` : ""}
           <label class="check waiver"><input type="checkbox" id="waiver"> <span>${esc(t("co.waiver"))}</span></label>
-          <p class="form-error" id="payErr"></p>
-          <button class="btn btn-primary btn-block" id="placeOrder"><i class="fa-solid fa-lock"></i> ${esc(t("co.place"))}</button>
+          <p class="form-error" id="payErr" role="alert"></p>
+          <div id="coFallback"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="placeOrder"><i class="fa-solid fa-lock"></i> <span>${esc(t("co.pay", { total: money(total) }))}</span></button>
           <p class="muted small-print">${t("co.agree.html")}</p>
         </div>
-      </div>
+      </form>
     </div>`;
-    $("#waiver", view).addEventListener("change", (e) => { if (e.target.checked) { e.target.closest("label").classList.remove("attention"); $("#payErr").textContent = ""; } });
-    $("#placeOrder", view).addEventListener("click", async (e) => {
-      const btn = e.currentTarget; $("#payErr").textContent = "";
-      const waiver = $("#waiver", view);
-      if (!waiver.checked) { $("#payErr").textContent = t("err.waiver"); waiver.closest("label").classList.add("attention"); waiver.focus(); return; }
+    const form = $("#coForm", view), email = $("#coEmail", view), err = $("#payErr", view), btn = $("#placeOrder", view);
+    email.addEventListener("input", () => { coEmail = email.value.trim(); email.classList.remove("bad"); });
+    $$("input[name=method]", view).forEach((r) => r.addEventListener("change", () => store.set("payMethod", r.value)));
+    $("#waiver", view).addEventListener("change", (e) => { if (e.target.checked) { e.target.closest("label").classList.remove("attention"); err.textContent = ""; } });
+    $("#coEdit", view).addEventListener("click", openCart);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      err.textContent = "";
+      const addr = email.value.trim(), waiver = $("#waiver", view);
+      if (!EMAIL_RE.test(addr)) { err.textContent = t("err.email"); email.classList.add("bad"); email.focus(); return; }
+      if (!waiver.checked) { err.textContent = t("err.waiver"); waiver.closest("label").classList.add("attention"); waiver.focus(); return; }
+      const lines = cart.map((l) => ({ p: productById(l.id), pl: productById(l.id).plans[l.plan], qty: l.qty }));
       btn.disabled = true;
-      const method = $("input[name=method]:checked").value;
+      const label = $("span", btn).textContent;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${esc(t("co.creating"))}</span>`;
+      const restore = () => { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-lock"></i> <span>${esc(label)}</span>`; };
+      let res, data = {};
       try {
-        const res = await api("checkout", { items: cart.map(({ id, plan, qty }) => ({ id, plan, qty })), method, waiver: true });
+        res = await fetch(PAY_BOT + "/api/checkout", {
+          method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({ email: addr, method: $("input[name=method]:checked", view).value, items: lines.map((l) => ({ variant: l.pl.variant, qty: l.qty })) }),
+        });
+        data = await res.json().catch(() => ({}));
+      } catch { res = null; }
+      if (res && res.ok && data.url) {
+        store.set("lastPay", { url: data.url, at: Date.now() });
         cart = []; store.set("cart", cart); renderCart();
-        toast(t(res.status === "completed" ? "toast.ordered" : "toast.pending"));
-        go("/purchases?new=" + res.order_id);
-      } catch (err) { $("#payErr").textContent = err.message; btn.disabled = false; }
+        location.href = data.url;   // SellApp's payment page
+        return;
+      }
+      restore();
+      if (res && res.status >= 400 && res.status < 500 && data.error) { err.textContent = data.error; return; }
+      // the bot is down or failing: let them pay product by product on SellApp instead
+      err.textContent = t("co.down");
+      $("#coFallback", view).innerHTML = `<ul class="co-fallback">${lines.map((l) => `
+        <li><span>${esc(l.p.title)} · ${esc(tr("plan.", l.pl.label))}${l.qty > 1 ? ` × ${l.qty}` : ""}</span>
+          <a class="btn btn-outline small" href="${esc(l.p.sellapp)}" target="_blank" rel="noopener">${esc(t("co.paysell"))} <i class="fa-solid fa-arrow-up-right-from-square"></i></a></li>`).join("")}</ul>`;
     });
   }
 
